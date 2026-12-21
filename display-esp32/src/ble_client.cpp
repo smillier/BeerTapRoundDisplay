@@ -68,6 +68,12 @@ static bool connectToScale()
 {
   Serial.println("Connecting to scale...");
 
+  // createClient() only has room for NIMBLE_MAX_CONNECTIONS (3) clients -
+  // without freeing the previous one first, the 4th reconnect since boot
+  // would get nullptr back and crash on the next line.
+  if (pClient != nullptr)
+    NimBLEDevice::deleteClient(pClient);
+
   pClient = NimBLEDevice::createClient();
   pClient->setClientCallbacks(new ScaleClientCallbacks(), false);
 

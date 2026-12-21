@@ -19,19 +19,22 @@ Arduino_DataBus *bus = new Arduino_ESP32SPI(TFT_DC, TFT_CS, TFT_SCK, TFT_MOSI, T
 // accepting connections while everything else kept running. See
 // sendDisplayScreenshot() for the on-demand alternative.
 Arduino_GFX *gfx = new Arduino_GC9A01(bus, TFT_RST, 0 /* rotation */, true /* IPS */);
+// `gfx` is only ever temporarily redirected (see sendDisplayScreenshot()) -
+// this remembers the real panel so renderScreen()'s change-cache below is
+// never updated from a throwaway render target.
+static Arduino_GFX *const realPanel = gfx;
 
 /*******************************************************************************
  * End of Arduino_GFX setting
  ******************************************************************************/
 
-int keg_level = 0;
 #include <WString.h>
 #include <String.h>
 #include "Preferences.h"
 static BmpClass bmpClass;
 
-static void updateMeter();
-static void updateScaleStatus();
+static void updateMeter(int percent);
+static void updateScaleStatus(int state);
 
 // pixel drawing callback
 static void bmpDrawCallback(int16_t x, int16_t y, uint16_t *bitmap, int16_t w, int16_t h)
@@ -53,19 +56,55 @@ static void printCentered(const String &text, int16_t y, uint8_t size, uint16_t 
   gfx->print(text);
 }
 
+// Remembers what was last drawn to the real panel, so refresh_display() can
+// skip the fillScreen()+redraw (and the visible flicker that comes with it)
+// when nothing on screen would actually change. Only meaningful for the
+// real panel - sendDisplayScreenshot()'s throwaway canvas always needs a
+// full draw since it starts blank each time.
+static String lastBeerName;
+static int lastIBU = -1, lastPercent = -1, lastScaleState = -1;
+static float lastABV = -1.0f;
+static String lastBeerFile;
+
 // #########################################################################
 //  Draws the whole screen (branding/beer info + gauge + status dot) against
 //  whichever Arduino_GFX `gfx` currently points at - the real panel during
 //  normal operation, or a throwaway canvas for sendDisplayScreenshot().
+//  `force`: redraw even if nothing changed since the last call (needed for
+//  the first draw, and for the screenshot canvas - see comment above).
 // #########################################################################
-void renderScreen()
+void renderScreen(bool force)
 {
-  gfx->fillScreen(BACKGROUND);
-
   String beer_name = getBeerName();
-  String beer_IBU = (String)getBeerIBU();
-  String beer_ABV = (String)getBeerABV();
+  int beer_IBU = getBeerIBU();
+  float beer_ABV = getBeerABV();
   String beer_File = getFileForEBC();
+
+  float capacity = getBeerCapacity();
+  int percent = (capacity > 0) ? constrain((int)(100 * getVolume() / capacity), 0, 100) : 0;
+  int scaleState = !isScaleConnected() ? 0 : (isWeightStale() ? 1 : 2);
+
+  // The screenshot canvas (gfx temporarily redirected) always draws fresh
+  // and never touches the cache below - it starts blank every call and
+  // isn't what the cache is tracking.
+  bool isRealPanel = (gfx == realPanel);
+
+  if (isRealPanel && !force && beer_name == lastBeerName && beer_IBU == lastIBU &&
+      beer_ABV == lastABV && beer_File == lastBeerFile && percent == lastPercent &&
+      scaleState == lastScaleState)
+    return;
+
+  if (isRealPanel)
+  {
+    lastBeerName = beer_name;
+    lastIBU = beer_IBU;
+    lastABV = beer_ABV;
+    lastBeerFile = beer_File;
+    lastPercent = percent;
+    lastScaleState = scaleState;
+  }
+
+  gfx->fillScreen(BACKGROUND);
 
   File bmpFile = SPIFFS.open("/" + beer_File, "r");
   bmpClass.draw(
@@ -74,10 +113,10 @@ void renderScreen()
   bmpFile.close();
 
   printCentered(beer_name, 115, 2, WHITE);
-  printCentered("IBU " + beer_IBU + " | ABV " + beer_ABV + "%", 145, 1, DARKGREY);
+  printCentered("IBU " + String(beer_IBU) + " | ABV " + String(beer_ABV) + "%", 145, 1, DARKGREY);
 
-  updateMeter();
-  updateScaleStatus();
+  updateMeter(percent);
+  updateScaleStatus(scaleState);
 }
 
 void display_init()
@@ -90,13 +129,13 @@ void display_init()
   digitalWrite(TFT_BL, HIGH);
 #endif
 
-  renderScreen();
+  renderScreen(true);
   Serial.println("End of display init");
 }
 
 void refresh_display()
 {
-  renderScreen();
+  renderScreen(false);
 }
 
 // A throwaway Arduino_GFX target that only keeps ONE horizontal strip of the
@@ -169,7 +208,7 @@ void sendDisplayScreenshot(AsyncWebServerRequest *request)
           StripCapture capture(w, fullH, strip * stripH, stripH, buf.get());
           Arduino_GFX *realGfx = gfx;
           gfx = &capture;
-          renderScreen();
+          renderScreen(true);
           gfx = realGfx;
           *loadedStrip = strip;
         }
@@ -205,11 +244,8 @@ static uint16_t gaugeColour(float t)
 //  just colour. Unfilled segments draw a dim grey track instead of bare
 //  background, so the full range is always visible, not just what's left.
 // #########################################################################
-static void updateMeter()
+static void updateMeter(int percent)
 {
-  float capacity = getBeerCapacity();
-  int percent = (capacity > 0) ? constrain((int)(100 * getVolume() / capacity), 0, 100) : 0;
-
   const int cx = gfx->width() / 2, cy = gfx->height() / 2 + 5;
   const int r = 120, w = r / 8;
   const int angle = 150; // half of the 300-degree sweep
@@ -241,19 +277,15 @@ static void updateMeter()
 //  in the 60-degree gap the ring gauge leaves at the bottom, so it never
 //  overlaps the gauge itself.
 // #########################################################################
-static void updateScaleStatus()
+static void updateScaleStatus(int state)
 {
   int cx = gfx->width() / 2;
   int cy = gfx->height() / 2 + 5 + 95;
   int r = 6;
 
-  uint16_t colour;
-  if (!isScaleConnected())
-    colour = RED;
-  else if (isWeightStale())
-    colour = YELLOW;
-  else
-    colour = GREEN;
+  // state: 0 = disconnected (red), 1 = connected but stale (yellow), 2 = fresh (green)
+  uint16_t colour = (state == 0) ? RED : (state == 1) ? YELLOW
+                                                        : GREEN;
 
   gfx->fillCircle(cx, cy, r, colour);
 }

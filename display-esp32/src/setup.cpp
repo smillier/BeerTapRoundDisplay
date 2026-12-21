@@ -63,13 +63,14 @@ void initialize()
     //   the fully-qualified domain name is "esp32.local"
     // - second argument is the IP address to advertise
     //   we send our IP address on the WiFi network
+    // Not fatal: the web UI, OTA, display and scale all work fine over the
+    // plain IP address even if the .local name never registers (e.g. a name
+    // clash with a second display on the same network).
     if (!MDNS.begin("BeerTapDisplay.local")) {
-        Serial.println("Error setting up MDNS responder!");
-        while(1) {
-            delay(1000);
-        }
+        Serial.println("Error setting up MDNS responder! (continuing without it)");
+    } else {
+        Serial.println("mDNS responder started");
     }
-    Serial.println("mDNS responder started");
 
     Serial.println("TCP server started");
 
@@ -188,44 +189,17 @@ void initWebServer()
               scale_reset_pairing();
               request->send(204);
             });
-  server.on("/on", HTTP_GET, [](AsyncWebServerRequest *request)
-            {
-              //etatLedVoulu = 1;
-              request->send(204);
-             // Serial.println("On");
-            });
-
-  server.on("/off", HTTP_GET, [](AsyncWebServerRequest *request)
-            {
-              //etatLedVoulu = 0;
-              //digitalWrite(led, LOW);
-              //etatLed = 0;
-              request->send(204);
-              // Serial.println("off");
-            });
-
-  server.on("/delayLed", HTTP_POST, [](AsyncWebServerRequest *request)
-            {
-              if (request->hasParam("valeurDelayLed", true))
-              {
-                String message;
-                message = request->getParam("valeurDelayLed", true)->value();
-                //if(message.toInt()!=0)
-                //valeurDelayLed = message.toInt();
-                Serial.println("valeurDelayLed");
-              }
-              request->send(204);
-            });
   server.on("/beer_name", HTTP_POST, [](AsyncWebServerRequest *request)
             {
               if (request->hasParam("beer_name", true))
               {
                 String message;
                 message = request->getParam("beer_name", true)->value();
+                // Capped so it can't overflow /beer_profile's fixed-size JSON buffer
+                if (message.length() > 40)
+                  message = message.substring(0, 40);
                 setBeerName(message);
-               // preference.putString("beer_name",message);
-                
-                 Serial.println("beer_name");
+                Serial.println("beer_name");
               }
               request->send(204);
             });
@@ -236,7 +210,6 @@ void initWebServer()
               {
                 String message;
                 message = request->getParam("beer_ibu", true)->value();
-                if(message.toInt()!=0)
                 setBeerIBU(message.toInt());
                 Serial.println("beer_ibu");
               }
@@ -248,48 +221,38 @@ void initWebServer()
             });
    server.on("/beer_ebc", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              int EBC = getBeerEBC();
               if (request->hasParam("beer_ebc", true))
               {
                 String message;
                 message = request->getParam("beer_ebc", true)->value();
-                if(message.toInt()!=0)
-                  setBeerEBC(message.toInt());
-                //valeurDelayLed = message.toInt();
+                setBeerEBC(message.toInt());
                 Serial.println("beer_ebc");
               }
-              
-               Serial.println((String)EBC);
+              int EBC = getBeerEBC();
+              Serial.println((String)EBC);
               request->send(200, "text/plain", (String)EBC);
-             
             });
    server.on("/beer_abv", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              float ABV = getBeerABV();
               if (request->hasParam("beer_abv", true))
               {
                 String message;
                 message = request->getParam("beer_abv", true)->value();
-               if(message.toFloat()!=0.0)
-                ABV = message.toFloat();
-                setBeerABV(ABV);
+                setBeerABV(message.toFloat());
                 Serial.println("beer_abv");
               }
-              request->send(200, "text/plain", (String)ABV);
+              request->send(200, "text/plain", (String)getBeerABV());
             });
     server.on("/beer_sg", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              float sg = getBeerSg();
               if (request->hasParam("beer_sg", true))
               {
                 String message;
                 message = request->getParam("beer_sg", true)->value();
-               if(message.toFloat()!=0.0)
-                sg = message.toFloat();
-                setBeerSg(sg);
+                setBeerSg(message.toFloat());
                 Serial.println("beer_sg");
               }
-              request->send(200, "text/plain", (String)sg);
+              request->send(200, "text/plain", (String)getBeerSg());
             });
 
   server.on("/beer_capacity", HTTP_POST, [](AsyncWebServerRequest *request)
