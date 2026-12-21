@@ -134,24 +134,26 @@ A penetration test of `display-esp32` found that every endpoint - including the 
 meaning anyone on the same network could silently reconfigure the device, reboot
 it, wipe its Wifi settings, or push arbitrary firmware. This is now fixed:
 
-- Every custom endpoint in `setup.cpp` and both OTA channels (ElegantOTA's web
-  upload *and* the separate `ArduinoOTA` WiFi-upload protocol on port 8266) are
-  gated behind a single shared username/password (HTTP Basic auth - `checkAuth()`
-  in `setup.cpp`, username fixed as `admin`).
+- The two OTA channels (ElegantOTA's web upload *and* the separate `ArduinoOTA`
+  WiFi-upload protocol on port 8266) are gated behind a single shared
+  username/password (HTTP Basic auth - `checkAuth()` in `setup.cpp`, username
+  fixed as `admin`), since arbitrary firmware upload is the most serious of the
+  findings above. The regular web UI (`/`, `/tare`, beer-profile settings,
+  `/restart`, `/reset_wifi`) is intentionally left open - this is a display on
+  the owner's own LAN, and a login prompt there isn't worth the hassle.
 - The password is **not** a hardcoded default shipped in every device running
   this firmware - `getApiPassword()` (`config.cpp`) generates a random 12-character
   password per device on first boot (ESP32 hardware RNG, ambiguous characters like
   `I`/`l`/`1`/`O`/`0` excluded since it's read off a Serial console), persists it
   via `Preferences`, and `initialize()` prints it to Serial **on every boot** so
   it can always be retrieved with just a USB cable.
-- `POST /api_password` (requires the *current* password) lets the owner set a
-  memorable password from the web UI afterwards instead of living with the
-  random one forever.
-- First login after flashing this version: open a Serial monitor at 115200 baud,
+- `POST /api_password` (requires the *current* password) also stays protected,
+  and lets the owner set a memorable password for the OTA channels instead of
+  living with the random one forever.
+- First OTA flash after this version: open a Serial monitor at 115200 baud,
   power-cycle the device, and look for the `Web UI / OTA login` block printed
-  right after boot. The browser's native HTTP Basic Auth prompt will then accept
-  that username/password for the web UI, and the same credentials work for
-  ElegantOTA's `/update` page and for `pio run -t upload` over WiFi (`ArduinoOTA`).
+  right after boot. Use that username/password for ElegantOTA's `/update` page
+  and for `pio run -t upload` over WiFi (`ArduinoOTA`).
 
 ## Flashing both boards
 

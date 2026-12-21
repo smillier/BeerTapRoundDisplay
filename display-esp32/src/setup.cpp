@@ -39,9 +39,9 @@ void initialize()
 
   String apiPassword = getApiPassword();
   Serial.println("-----------------------------------------------------");
-  Serial.println("Web UI / OTA login - username: " API_USERNAME);
-  Serial.println("Web UI / OTA login - password: " + apiPassword);
-  Serial.println("(change the password from Settings once logged in)");
+  Serial.println("OTA login - username: " API_USERNAME);
+  Serial.println("OTA login - password: " + apiPassword);
+  Serial.println("(change it with POST /api_password)");
   Serial.println("-----------------------------------------------------");
 
   // Must run before MDNS.begin(): mDNS needs an active network interface,
@@ -127,20 +127,16 @@ void initWebServer()
 {
    //----------------------------------------------------SERVER
   server.on("/", HTTP_GET, [](AsyncWebServerRequest *request)
-            { if (!checkAuth(request)) return;
-              request->send(SPIFFS, "/index.html", "text/html"); });
+            { request->send(SPIFFS, "/index.html", "text/html"); });
 
   server.on("/style.css", HTTP_GET, [](AsyncWebServerRequest *request)
-            { if (!checkAuth(request)) return;
-              request->send(SPIFFS, "/style.css", "text/css"); });
+            { request->send(SPIFFS, "/style.css", "text/css"); });
 
   server.on("/app.js", HTTP_GET, [](AsyncWebServerRequest *request)
-            { if (!checkAuth(request)) return;
-              request->send(SPIFFS, "/app.js", "text/javascript"); });
+            { request->send(SPIFFS, "/app.js", "text/javascript"); });
 
   server.on("/weight", HTTP_GET, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               float sensorValue = getWeight();
               //int val = analogRead(capteurPression);
               String Value = String(sensorValue);
@@ -151,7 +147,6 @@ void initWebServer()
   // Tare command relayed over BLE to the remote scale (ESP32-C6 + HX711)
   server.on("/tare", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               scale_calibrate();
               request->send(204);
             });
@@ -159,7 +154,6 @@ void initWebServer()
   // Reports whether the display is currently linked to the remote scale over BLE
   server.on("/scale_status", HTTP_GET, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               String json = "{\"connected\":";
               json += isScaleConnected() ? "true" : "false";
               json += ",\"stale\":";
@@ -169,7 +163,6 @@ void initWebServer()
             });
   server.on("/on", HTTP_GET, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               //etatLedVoulu = 1;
               request->send(204);
              // Serial.println("On");
@@ -177,7 +170,6 @@ void initWebServer()
 
   server.on("/off", HTTP_GET, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               //etatLedVoulu = 0;
               //digitalWrite(led, LOW);
               //etatLed = 0;
@@ -187,7 +179,6 @@ void initWebServer()
 
   server.on("/delayLed", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               if (request->hasParam("valeurDelayLed", true))
               {
                 String message;
@@ -200,7 +191,6 @@ void initWebServer()
             });
   server.on("/beer_name", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               if (request->hasParam("beer_name", true))
               {
                 String message;
@@ -215,7 +205,6 @@ void initWebServer()
 
     server.on("/beer_ibu", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               if (request->hasParam("beer_ibu", true))
               {
                 String message;
@@ -232,7 +221,6 @@ void initWebServer()
             });
    server.on("/beer_ebc", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               int EBC = getBeerEBC();
               if (request->hasParam("beer_ebc", true))
               {
@@ -250,7 +238,6 @@ void initWebServer()
             });
    server.on("/beer_abv", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               float ABV = getBeerABV();
               if (request->hasParam("beer_abv", true))
               {
@@ -265,7 +252,6 @@ void initWebServer()
             });
     server.on("/beer_sg", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               float sg = getBeerSg();
               if (request->hasParam("beer_sg", true))
               {
@@ -281,7 +267,6 @@ void initWebServer()
 
   server.on("/beer_capacity", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               float capacity = getBeerCapacity();
               if (request->hasParam("beer_capacity", true))
               {
@@ -297,7 +282,6 @@ void initWebServer()
   // its form on load instead of a POST-with-no-params per field.
   server.on("/beer_profile", HTTP_GET, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               StaticJsonDocument<256> doc;
               doc["name"] = getBeerName();
               doc["sg"] = getBeerSg();
@@ -312,7 +296,6 @@ void initWebServer()
 
   server.on("/restart", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               request->send(204);
               delay(300);
               ESP.restart();
@@ -321,7 +304,6 @@ void initWebServer()
   // Clears saved Wifi credentials and reboots into the TapDisplay_AP portal
   server.on("/reset_wifi", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              if (!checkAuth(request)) return;
               request->send(204);
               resetWifiSettings();
               delay(300);
