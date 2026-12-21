@@ -18,6 +18,16 @@ void scale_calibrate()
   ble_client_send_tare();
 }
 
+void scale_reset_pairing()
+{
+  ble_client_reset_pairing();
+}
+
+String scale_get_paired_mac()
+{
+  return ble_client_get_paired_mac();
+}
+
 void setDemoMode(bool on)
 {
   demoMode = on;

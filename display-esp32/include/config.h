@@ -198,4 +198,12 @@ extern void setMqttUser(String value);
 extern String getMqttPassword();
 extern void setMqttPassword(String value);
 
+// BLE MAC address of the scale this display is paired with (as returned by
+// NimBLEAddress::toString()) - once set, ble_client.cpp only connects to
+// this address, so several scale/display pairs in the same BLE range don't
+// cross-connect. Empty means not yet paired: the next scale found
+// advertising BLE_SERVICE_UUID is adopted as the pairing.
+extern String getPairedScaleMac();
+extern void setPairedScaleMac(String value);
+
 #endif

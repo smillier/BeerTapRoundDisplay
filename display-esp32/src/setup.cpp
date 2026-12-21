@@ -174,8 +174,19 @@ void initWebServer()
               json += isScaleConnected() ? "true" : "false";
               json += ",\"stale\":";
               json += isWeightStale() ? "true" : "false";
-              json += "}";
+              json += ",\"pairedMac\":\"";
+              json += scale_get_paired_mac();
+              json += "\"}";
               request->send(200, "application/json", json);
+            });
+
+  // Forgets the paired scale so the next one found over BLE is adopted -
+  // use when swapping to a different scale, or to fix a wrong pairing when
+  // several scale/display units are in the same room
+  server.on("/reset_pairing", HTTP_POST, [](AsyncWebServerRequest *request)
+            {
+              scale_reset_pairing();
+              request->send(204);
             });
   server.on("/on", HTTP_GET, [](AsyncWebServerRequest *request)
             {

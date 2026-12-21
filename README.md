@@ -27,7 +27,7 @@ These are two independent PlatformIO projects, flashed separately (two `platform
 
 ## BLE Protocol
 
-The scale (`scale-esp32c6`) is the **BLE server (peripheral)**; the display (`display-esp32`) is the **BLE client (central)**. There's no pairing/bonding (no sensitive data is exchanged) — the connection is made by filtering on the service UUID.
+The scale (`scale-esp32c6`) is the **BLE server (peripheral)**; the display (`display-esp32`) is the **BLE client (central)**. There's no BLE bonding/encryption (no sensitive data is exchanged) - instead the display connects by filtering on the service UUID, then **pins itself to that scale's BLE address** the first time it connects (saved via `setPairedScaleMac()`/`getPairedScaleMac()` in `config.cpp`). This keeps several scale/display pairs in the same room from cross-connecting: once paired, a display ignores every other scale advertising the same service UUID. "Reset pairing" in the web UI's Settings tab (`POST /reset_pairing`) forgets the saved address, e.g. after swapping to a different scale - the next matching scale found is then adopted as the new pairing.
 
 | Element | UUID | Type | Content |
 |---|---|---|---|
@@ -222,4 +222,4 @@ Hardware-verified on real boards (2026-07): `display-esp32` boots, connects to W
   designed for one wired board, not this two-module BLE split, and a new
   enclosure/PCB for a wired variant is being designed there separately. This
   (`master`) branch is the active two-module BLE version going forward.
-- No BLE pairing (LE Secure Connections): fine for home use where only weight is transmitted, but worth keeping in mind if the protocol evolves.
+- Pairing is address-pinning, not BLE bonding/encryption (see [BLE Protocol](#ble-protocol)): fine for home use where only weight is transmitted, but worth keeping in mind if the protocol carries anything sensitive later. It also can't prevent a mix-up if two unpaired scale/display units both power on for the first time at the same moment in range of each other - pair units one at a time.

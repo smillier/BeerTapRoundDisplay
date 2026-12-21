@@ -60,6 +60,7 @@ async function pollScale() {
     const status = await statusRes.json();
     updateStatusBadges(status.connected, status.stale);
     updateGauge(weightKg, lastCapacityKg, status.connected);
+    document.getElementById('paired-mac').textContent = status.pairedMac || 'Not paired yet';
   } catch (e) {
     updateStatusBadges(false, false);
   }
@@ -135,6 +136,12 @@ async function doRestart() {
 async function doResetWifi() {
   showToast('Wifi settings cleared - device will boot into AP setup mode');
   try { await fetch('/reset_wifi', { method: 'POST' }); } catch (e) { /* expected: device restarts mid-response */ }
+}
+
+async function doResetPairing() {
+  await fetch('/reset_pairing', { method: 'POST' });
+  showToast('Pairing reset - will adopt the next scale it connects to');
+  document.getElementById('paired-mac').textContent = 'Not paired yet';
 }
 
 async function loadMqttConfig() {
@@ -233,6 +240,7 @@ function init() {
   document.getElementById('save-profile-btn').addEventListener('click', saveBeerProfile);
   document.getElementById('restart-btn').addEventListener('click', doRestart);
   document.getElementById('reset-wifi-btn').addEventListener('click', doResetWifi);
+  document.getElementById('reset-pairing-btn').addEventListener('click', doResetPairing);
   document.getElementById('mqtt-save-btn').addEventListener('click', saveMqttConfig);
 
   setupUploadCard('ota', 'firmware', 'Firmware installed - rebooting BeerTap display');

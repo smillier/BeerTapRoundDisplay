@@ -185,6 +185,21 @@ void setMqttPassword(String value)
     preference.end();
 }
 
+String getPairedScaleMac()
+{
+    preference.begin("TapDisplay",false);
+    String value = preference.getString("scale_mac","");
+    preference.end();
+    return value;
+}
+
+void setPairedScaleMac(String value)
+{
+    preference.begin("TapDisplay",false);
+    preference.putString("scale_mac",value);
+    preference.end();
+}
+
 String getFileForEBC()
 {
     int value = getBeerEBC();   

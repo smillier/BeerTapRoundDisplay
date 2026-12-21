@@ -16,20 +16,30 @@ static unsigned long lastReconnectAttempt = 0;
 static volatile float lastWeight = 0.0f;
 static volatile unsigned long lastWeightMillis = 0;
 
+// Empty until paired (or loaded from a previous pairing in config.h's
+// Preferences storage) - see the module header comment in ble_client.h.
+static String pairedMac;
+
 // ---------------------------------------------------------------------------
-// Scan callback: filters advertised devices down to our scale by service UUID
+// Scan callback: filters advertised devices down to our scale by service
+// UUID, and - once paired - to that scale's specific BLE address, so a
+// second scale/display pair nearby can't get cross-connected.
 // ---------------------------------------------------------------------------
 class ScaleScanCallbacks : public NimBLEScanCallbacks
 {
   void onResult(const NimBLEAdvertisedDevice *advertisedDevice)
   {
-    if (advertisedDevice->isAdvertisingService(NimBLEUUID(BLE_SERVICE_UUID)))
-    {
-      Serial.println("Scale found, stopping scan");
-      NimBLEDevice::getScan()->stop();
-      scaleDevice = advertisedDevice;
-      foundScale = true;
-    }
+    if (!advertisedDevice->isAdvertisingService(NimBLEUUID(BLE_SERVICE_UUID)))
+      return;
+
+    String mac = advertisedDevice->getAddress().toString().c_str();
+    if (pairedMac.length() > 0 && !mac.equalsIgnoreCase(pairedMac))
+      return; // a scale, but not ours - keep scanning
+
+    Serial.println("Scale found, stopping scan");
+    NimBLEDevice::getScan()->stop();
+    scaleDevice = advertisedDevice;
+    foundScale = true;
   }
 };
 
@@ -87,6 +97,13 @@ static bool connectToScale()
 
   pWeightChar->subscribe(true, weightNotifyCallback);
 
+  if (pairedMac.length() == 0)
+  {
+    pairedMac = scaleDevice->getAddress().toString().c_str();
+    setPairedScaleMac(pairedMac);
+    Serial.println("Paired with scale " + pairedMac);
+  }
+
   connected = true;
   Serial.println("Connected to scale");
   return true;
@@ -95,6 +112,7 @@ static bool connectToScale()
 void ble_client_init()
 {
   NimBLEDevice::init("");
+  pairedMac = getPairedScaleMac();
 
   NimBLEScan *pScan = NimBLEDevice::getScan();
   pScan->setScanCallbacks(new ScaleScanCallbacks(), false);
@@ -139,6 +157,19 @@ void ble_client_send_tare()
 bool ble_client_is_connected()
 {
   return connected;
+}
+
+void ble_client_reset_pairing()
+{
+  pairedMac = "";
+  setPairedScaleMac("");
+  if (connected && pClient != nullptr)
+    pClient->disconnect(); // onDisconnect() clears `connected`; loop() rescans and re-pairs
+}
+
+String ble_client_get_paired_mac()
+{
+  return pairedMac;
 }
 
 float ble_client_get_weight()

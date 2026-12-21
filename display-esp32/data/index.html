@@ -127,6 +127,20 @@
       </div>
 
       <div class="card">
+        <h3 class="card-title">BLE scale pairing</h3>
+        <div class="info-row">
+          <span class="eyebrow">Paired scale</span>
+          <span class="readout" id="paired-mac" style="font-size: var(--text-sm);">Not paired yet</span>
+        </div>
+        <p style="margin: 16px 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-relaxed);">
+          The display locks onto the first scale it connects to, so several scale/display pairs in the same room don't cross-connect. Reset pairing below to let it adopt a different scale.
+        </p>
+        <div class="row" style="justify-content: flex-end; margin-top: 16px;">
+          <button class="btn btn-danger sm" id="reset-pairing-btn">Reset pairing</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h3 class="card-title">Firmware update</h3>
         <div class="row" style="justify-content: flex-end; margin-bottom: 12px;">
           <span class="badge" data-tone="info"><span class="dot"></span><span class="label">Running v0.2</span></span>
