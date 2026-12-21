@@ -86,6 +86,15 @@ The touch controller (CST816, I2C address `0x15`) is handled by `display-esp32/s
 
 The HX711 is no longer wired on this board (moved to `scale-esp32c6`).
 
+The on-screen layout is centred for the round bezel, with a percentage
+readout and a warm red-to-gold ring gauge (grey track for the unfilled
+portion, colour-only gauges aren't accessible on their own) instead of the
+original left-aligned text blocks:
+
+| Keg low | Keg fuller |
+|---|---|
+| ![Display - low keg](doc/display-ui-empty.png) | ![Display - fuller keg](doc/display-ui-filled.png) |
+
 ### Web UI ("BeerTap Control")
 
 `display-esp32/data/` (served over Wifi at the device's `http://<ip>/` or
