@@ -216,5 +216,10 @@ Hardware-verified on real boards (2026-07): `display-esp32` boots, connects to W
 
 ## Limitations / TODO
 
-- The `Case/` and `PCB/` files from the original repo (3D enclosure, Eagle PCB) were designed for the combined display+HX711 board: they'll need to be redesigned/split into two enclosures (not addressed in this version, out of software scope).
+- The original single-board wired firmware, plus the `Case/` and `PCB/` files
+  (3D enclosure, Eagle PCB) designed for that combined display+HX711 board,
+  live on the [`wired-version`](../../tree/wired-version) branch - they were
+  designed for one wired board, not this two-module BLE split, and a new
+  enclosure/PCB for a wired variant is being designed there separately. This
+  (`master`) branch is the active two-module BLE version going forward.
 - No BLE pairing (LE Secure Connections): fine for home use where only weight is transmitted, but worth keeping in mind if the protocol evolves.
