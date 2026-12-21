@@ -1,4 +1,4 @@
-// BeeTap Control - vanilla JS wiring for the real device API.
+// BeerTap Control - vanilla JS wiring for the real device API.
 // Reimplements the "BeeTap Control.dc.html" Claude Design mockup
 // (project e4750120-6cf9-463d-8540-04c588b6e35e) against the actual
 // display-esp32 firmware endpoints instead of its fake demo state.
@@ -128,7 +128,7 @@ async function doTare() {
 }
 
 async function doRestart() {
-  showToast('Restarting BeeTap display...');
+  showToast('Restarting BeerTap display...');
   try { await fetch('/restart', { method: 'POST' }); } catch (e) { /* expected: device restarts mid-response */ }
 }
 
@@ -207,7 +207,7 @@ function init() {
   document.getElementById('restart-btn').addEventListener('click', doRestart);
   document.getElementById('reset-wifi-btn').addEventListener('click', doResetWifi);
 
-  setupUploadCard('ota', 'firmware', 'Firmware installed - rebooting BeeTap display');
+  setupUploadCard('ota', 'firmware', 'Firmware installed - rebooting BeerTap display');
   setupUploadCard('spiffs', 'fs', 'Filesystem image installed - reloading web UI');
 
   setTab(location.hash === '#settings' ? 'settings' : 'home');

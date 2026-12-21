@@ -1,4 +1,4 @@
-/* BeeTap Control - flattened from the "BeerKeg Management" design system
+/* BeerTap Control - flattened from the "BeerKeg Management" design system
    (Claude Design project e4750120-6cf9-463d-8540-04c588b6e35e).
    System fonts only - no CDN dependency, keeps the UI self-contained. */
 
@@ -15,7 +15,7 @@
   /* ---- Text ---- */
   --text-primary: #F3F5F8;
   --text-secondary: #A7B0BC;
-  --text-muted: #6B7480;
+  --text-muted: #7B8593; /* lightened from #6B7480: WCAG AA 4.5:1 on the darkest surface it's used on (was 3.65:1) */
   --text-on-brand: #04222B;
 
   /* ---- Borders ---- */
@@ -192,8 +192,13 @@ main { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; box-sizing: borde
 .btn.sm { height: 36px; padding: 0 14px; font-size: var(--text-xs); }
 .btn-primary { background: var(--accent); color: var(--text-on-brand); }
 .btn-secondary { background: var(--surface-raised); color: var(--text-primary); border-color: var(--border-strong); }
-.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn-ghost { background: transparent; color: var(--text-secondary); border-color: var(--border-subtle); }
 .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
+
+/* Keyboard/remote focus indicator - previously only .input had one */
+.btn:focus-visible, .tab:focus-visible {
+  outline: none; box-shadow: 0 0 0 3px var(--focus-ring);
+}
 
 /* ---- Inputs ---- */
 .field-label {

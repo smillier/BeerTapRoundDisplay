@@ -8,7 +8,7 @@ Fork of [BeerTapRoundDisplay](https://github.com/smillier/BeerTapRoundDisplay) t
 
 `display-esp32` targets an all-in-one **ESP32-C3 + 1.28" round GC9A01 touch display** module (sold on AliExpress under the PCB reference "JCZN ESP32-2424S012"), instead of a bare ESP32 wired to a separate GC9A01 breakout. Long-pressing the screen sends a tare command, same as the "Tare" button in the web UI.
 
-**Jump to:** [Why two boards](#why-two-boards) · [Repo structure](#repo-structure) · [BLE protocol](#ble-protocol) · [scale-esp32c6](#scale-esp32c6-hx711-wiring) · [display-esp32](#display-esp32-display) · [Web UI](#web-ui-beetap-control) · [Security](#security) · [Flashing both boards](#flashing-both-boards) · [Limitations](#limitations--todo)
+**Jump to:** [Why two boards](#why-two-boards) · [Repo structure](#repo-structure) · [BLE protocol](#ble-protocol) · [scale-esp32c6](#scale-esp32c6-hx711-wiring) · [display-esp32](#display-esp32-display) · [Web UI](#web-ui-beertap-control) · [Security](#security) · [Flashing both boards](#flashing-both-boards) · [Limitations](#limitations--todo)
 
 ## Why two boards?
 
