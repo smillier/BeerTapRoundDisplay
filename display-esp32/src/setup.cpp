@@ -138,6 +138,19 @@ void initWebServer()
   server.on("/app.js", HTTP_GET, [](AsyncWebServerRequest *request)
             { request->send(SPIFFS, "/app.js", "text/javascript"); });
 
+  server.on("/display_screenshot", HTTP_GET, [](AsyncWebServerRequest *request)
+            { sendDisplayScreenshot(request); });
+
+  server.on("/heap", HTTP_GET, [](AsyncWebServerRequest *request)
+            { request->send(200, "text/plain", String(ESP.getFreeHeap()) + " / " + String(ESP.getMaxAllocHeap()) + " max block"); });
+
+  server.on("/demo_mode", HTTP_POST, [](AsyncWebServerRequest *request)
+            {
+              if (request->hasParam("demo_mode", true))
+                setDemoMode(request->getParam("demo_mode", true)->value() == "1");
+              request->send(204);
+            });
+
   server.on("/weight", HTTP_GET, [](AsyncWebServerRequest *request)
             {
               float sensorValue = getWeight();
