@@ -8,7 +8,7 @@ Fork of [BeerTapRoundDisplay](https://github.com/smillier/BeerTapRoundDisplay) t
 
 `display-esp32` targets an all-in-one **ESP32-C3 + 1.28" round GC9A01 touch display** module (sold on AliExpress under the PCB reference "JCZN ESP32-2424S012"), instead of a bare ESP32 wired to a separate GC9A01 breakout. Long-pressing the screen sends a tare command, same as the "Tare" button in the web UI.
 
-**Jump to:** [Why two boards](#why-two-boards) · [Repo structure](#repo-structure) · [BLE protocol](#ble-protocol) · [scale-esp32c6](#scale-esp32c6-hx711-wiring) · [display-esp32](#display-esp32-display) · [Web UI](#web-ui-beertap-control) · [Security](#security) · [Flashing both boards](#flashing-both-boards) · [Limitations](#limitations--todo)
+**Jump to:** [Why two boards](#why-two-boards) · [Repo structure](#repo-structure) · [BLE protocol](#ble-protocol) · [scale-esp32c6](#scale-esp32c6-hx711-wiring) · [display-esp32](#display-esp32-display) · [Web UI](#web-ui-beertap-control) · [Home Assistant](#home-assistant-mqtt) · [Security](#security) · [Flashing both boards](#flashing-both-boards) · [Limitations](#limitations--todo)
 
 ## Why two boards?
 
@@ -125,6 +125,28 @@ Replaces the previous jQuery + w3.css UI, which alone was ~330KB of the ~376KB
     ESPAsyncWebServer) then reboots into the `TapDisplay_AP` portal
   - The old `/param.xml` + `/wparamxml` routes (a stale, unsynced static XML file)
     were removed, superseded by `/beer_profile`
+
+### Home Assistant (MQTT)
+
+`display-esp32` can publish to an MQTT broker with Home Assistant's
+[MQTT discovery](https://www.home-assistant.io/integrations/mqtt/) format, so
+it shows up as a device in HA with no YAML to write. Disabled by default -
+configure it from the Settings tab (broker host, port, optional
+username/password; empty host = disabled). Implementation lives in
+`mqtt_ha.cpp`/`mqtt_ha.h`.
+
+- Entities: a `weight` sensor (kg), a `scale_connected` binary sensor, read-only
+  sensors for the beer profile (name, ABV, IBU, EBC, SG), and a `restart`
+  button. No MQTT command for Tare or Wifi reset - those stay web-UI-only.
+- Device identity is derived from the Wifi MAC (`beertap_<mac>`), so multiple
+  displays on the same broker don't collide.
+- States and the `online`/`offline` availability topic (set via MQTT's Last
+  Will) are retained, so Home Assistant shows the last known values
+  immediately after a restart instead of waiting for the next publish.
+- `knolleary/PubSubClient`'s blocking calls are capped at a 2s socket timeout
+  (`setSocketTimeout`) - this runs in the same single-threaded `loop()` as
+  OTA and the display, so an unreachable broker can't stall either of those
+  for PubSubClient's 15s default.
 
 ### Security
 

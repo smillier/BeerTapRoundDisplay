@@ -125,6 +125,66 @@ void setApiPassword(String value)
     preference.end();
 }
 
+String getMqttHost()
+{
+    preference.begin("TapDisplay",false);
+    String value = preference.getString("mqtt_host","");
+    preference.end();
+    return value;
+}
+
+void setMqttHost(String value)
+{
+    preference.begin("TapDisplay",false);
+    preference.putString("mqtt_host",value);
+    preference.end();
+}
+
+uint16_t getMqttPort()
+{
+    preference.begin("TapDisplay",false);
+    uint16_t value = preference.getUShort("mqtt_port",1883);
+    preference.end();
+    return value;
+}
+
+void setMqttPort(uint16_t value)
+{
+    preference.begin("TapDisplay",false);
+    preference.putUShort("mqtt_port",value);
+    preference.end();
+}
+
+String getMqttUser()
+{
+    preference.begin("TapDisplay",false);
+    String value = preference.getString("mqtt_user","");
+    preference.end();
+    return value;
+}
+
+void setMqttUser(String value)
+{
+    preference.begin("TapDisplay",false);
+    preference.putString("mqtt_user",value);
+    preference.end();
+}
+
+String getMqttPassword()
+{
+    preference.begin("TapDisplay",false);
+    String value = preference.getString("mqtt_pass","");
+    preference.end();
+    return value;
+}
+
+void setMqttPassword(String value)
+{
+    preference.begin("TapDisplay",false);
+    preference.putString("mqtt_pass",value);
+    preference.end();
+}
+
 String getFileForEBC()
 {
     int value = getBeerEBC();   

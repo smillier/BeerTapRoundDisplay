@@ -183,4 +183,19 @@ extern float getBeerABV();
 extern void setBeerABV(float value);
 
 extern String getFileForEBC();
+
+// MQTT broker settings for the Home Assistant integration (mqtt_ha.cpp).
+// Empty host means MQTT is disabled - there's no separate on/off flag.
+extern String getMqttHost();
+extern void setMqttHost(String value);
+
+extern uint16_t getMqttPort();
+extern void setMqttPort(uint16_t value);
+
+extern String getMqttUser();
+extern void setMqttUser(String value);
+
+extern String getMqttPassword();
+extern void setMqttPassword(String value);
+
 #endif

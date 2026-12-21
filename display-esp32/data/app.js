@@ -137,6 +137,33 @@ async function doResetWifi() {
   try { await fetch('/reset_wifi', { method: 'POST' }); } catch (e) { /* expected: device restarts mid-response */ }
 }
 
+async function loadMqttConfig() {
+  try {
+    const res = await fetch('/mqtt_config');
+    const cfg = await res.json();
+    document.getElementById('mqtt-host').value = cfg.host ?? '';
+    document.getElementById('mqtt-port').value = cfg.port ?? 1883;
+    document.getElementById('mqtt-user').value = cfg.user ?? '';
+  } catch (e) {
+    console.warn('Could not load MQTT config', e);
+  }
+}
+
+async function saveMqttConfig() {
+  try {
+    await postForm('/mqtt_config', {
+      mqtt_host: document.getElementById('mqtt-host').value,
+      mqtt_port: document.getElementById('mqtt-port').value,
+      mqtt_user: document.getElementById('mqtt-user').value,
+      mqtt_password: document.getElementById('mqtt-password').value,
+    });
+    document.getElementById('mqtt-password').value = '';
+    showToast('MQTT settings saved');
+  } catch (e) {
+    showToast('Failed to save MQTT settings');
+  }
+}
+
 function uploadOta(file, mode, onProgress) {
   return fetch(`/ota/start?mode=${mode}`)
     .then((startRes) => {
@@ -206,6 +233,7 @@ function init() {
   document.getElementById('save-profile-btn').addEventListener('click', saveBeerProfile);
   document.getElementById('restart-btn').addEventListener('click', doRestart);
   document.getElementById('reset-wifi-btn').addEventListener('click', doResetWifi);
+  document.getElementById('mqtt-save-btn').addEventListener('click', saveMqttConfig);
 
   setupUploadCard('ota', 'firmware', 'Firmware installed - rebooting BeerTap display');
   setupUploadCard('spiffs', 'fs', 'Filesystem image installed - reloading web UI');
@@ -213,6 +241,7 @@ function init() {
   setTab(location.hash === '#settings' ? 'settings' : 'home');
 
   loadBeerProfile();
+  loadMqttConfig();
   pollScale();
   setInterval(pollScale, WEIGHT_POLL_MS);
 }

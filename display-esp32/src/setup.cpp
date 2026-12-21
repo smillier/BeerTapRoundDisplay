@@ -13,6 +13,7 @@
 #include "wifi_setup.h"
 #include "weightmeasure.h"
 #include "display.h"
+#include "mqtt_ha.h"
 AsyncWebServer server(80);
 #include "config.h"
 #include "Preferences.h"
@@ -53,6 +54,8 @@ void initialize()
     Serial.print("Adresse IP: ");
     Serial.println(WiFi.localIP());
   }
+
+  mqtt_setup();
 
   //mDNS Responder
   // Set up mDNS responder:
@@ -329,6 +332,33 @@ void initWebServer()
                 return;
               }
               request->send(400, "text/plain", "Missing api_password");
+            });
+
+  // Home Assistant MQTT broker settings. Password is never echoed back in
+  // the GET response, and is left unchanged by POST unless a new one is sent.
+  server.on("/mqtt_config", HTTP_GET, [](AsyncWebServerRequest *request)
+            {
+              StaticJsonDocument<192> doc;
+              doc["host"] = getMqttHost();
+              doc["port"] = getMqttPort();
+              doc["user"] = getMqttUser();
+              String json;
+              serializeJson(doc, json);
+              request->send(200, "application/json", json);
+            });
+
+  server.on("/mqtt_config", HTTP_POST, [](AsyncWebServerRequest *request)
+            {
+              if (request->hasParam("mqtt_host", true))
+                setMqttHost(request->getParam("mqtt_host", true)->value());
+              if (request->hasParam("mqtt_port", true))
+                setMqttPort(request->getParam("mqtt_port", true)->value().toInt());
+              if (request->hasParam("mqtt_user", true))
+                setMqttUser(request->getParam("mqtt_user", true)->value());
+              if (request->hasParam("mqtt_password", true) && request->getParam("mqtt_password", true)->value().length() > 0)
+                setMqttPassword(request->getParam("mqtt_password", true)->value());
+              mqtt_reload_config();
+              request->send(204);
             });
            // preference.end();
 }

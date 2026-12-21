@@ -11,6 +11,7 @@
 #include "FS.h"
 #include "display.h"
 #include "touch.h"
+#include "mqtt_ha.h"
 #include <string>
 #include <SPIFFS.h>
 #include <ArduinoOTA.h>
@@ -30,6 +31,7 @@ void loop()
     refresh_display();
     ArduinoOTA.handle();
     ElegantOTA.loop();
+    mqtt_loop();
 
     // Same ~2s cadence as before for the display/BLE/OTA work above, but
     // polled in small steps so touch taps aren't missed in between.
