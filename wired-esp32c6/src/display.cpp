@@ -29,7 +29,6 @@ static Arduino_GFX *const realPanel = gfx;
  ******************************************************************************/
 
 #include <WString.h>
-#include <String.h>
 #include "Preferences.h"
 static BmpClass bmpClass;
 

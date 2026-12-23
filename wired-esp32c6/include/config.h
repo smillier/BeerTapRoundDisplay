@@ -1,7 +1,6 @@
 #ifndef __CONFIG_H__
 #define __CONFIG_H__
 
-#include <String.h>
 #include <WString.h>
 #include "Preferences.h"
 #include "ArduinoJson.h"

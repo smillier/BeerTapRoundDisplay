@@ -1,7 +1,6 @@
 #ifndef __DISPLAY_H__
 #define __DISPLAY_H__
 #include <cstdint>
-#include <String.h>
 #include <WString.h>
 
 class AsyncWebServerRequest;
