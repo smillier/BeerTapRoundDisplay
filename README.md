@@ -27,7 +27,7 @@ These are two independent PlatformIO projects, flashed separately (two `platform
 
 ## BLE Protocol
 
-The scale (`scale-esp32c6`) is the **BLE server (peripheral)**; the display (`display-esp32`) is the **BLE client (central)**. There's no BLE bonding/encryption (no sensitive data is exchanged) - instead the display connects by filtering on the service UUID, then **pins itself to that scale's BLE address** the first time it connects (saved via `setPairedScaleMac()`/`getPairedScaleMac()` in `config.cpp`). This keeps several scale/display pairs in the same room from cross-connecting: once paired, a display ignores every other scale advertising the same service UUID. "Reset pairing" in the web UI's Settings tab (`POST /reset_pairing`) forgets the saved address, e.g. after swapping to a different scale - the next matching scale found is then adopted as the new pairing.
+The scale (`scale-esp32c6`) is the **BLE server (peripheral)**; the display (`display-esp32`) is the **BLE client (central)**. There's no BLE bonding/encryption (no sensitive data is exchanged) - instead the display connects by filtering on the service UUID, then **pins itself to that scale's BLE address** the first time it connects (saved via `setPairedScaleMac()`/`getPairedScaleMac()` in `config.cpp`). This keeps several scale/display pairs in the same room from cross-connecting: once paired, a display ignores every other scale advertising the same service UUID. "Reset pairing" in the web UI's Settings tab (`POST /reset_pairing`) forgets the saved address, e.g. after swapping to a different scale, so the next matching scale found is adopted as the new pairing.
 
 | Element | UUID | Type | Content |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Behavior:
 
 - The scale measures weight every `WEIGHT_UPDATE_PERIOD_MS` (2s by default) and notifies the value if a client is connected.
 - The display scans, connects to the first device advertising the service above, and automatically resubscribes on disconnection (`BLE_RECONNECT_PERIOD_MS`).
-- Volume (weight / configured SG density on the display) is still computed on the display side, as before — the scale only reports raw weight.
+- Volume (weight / configured SG density on the display) is still computed on the display side, as before; the scale only reports raw weight.
 - A "Tare" tap in the display's web UI (`POST /tare`) sends the command to the scale, which performs `scale.tare()`.
 - `GET /scale_status` returns `{"connected":bool,"stale":bool}` for external monitoring.
 - On the display, a dot at the top of the dial shows status: green = fresh data, orange = connected but stale data (> `BLE_WEIGHT_STALE_MS` = 15s), red = scale not connected.
@@ -57,7 +57,69 @@ Behavior:
 
 GPIO2/3 were chosen because GPIO4, 5, 8, 9, 15 are boot strapping pins on the ESP32-C6 and must be avoided. Adjust `SCALE_CALIBRATION_FACTOR` in `scale-esp32c6/include/config.h` for your own load cell (same calibration procedure as the original: weigh a known weight and adjust the factor).
 
-`scale_setup()`/`scale_tare()`/`getWeight()` use `HX711::wait_ready_timeout()` (1s) instead of the library's plain `tare()`/`get_units()`, which otherwise block forever if the HX711 never pulls DOUT low (not wired yet, loose connection...). Without this guard, a disconnected load cell hangs `setup()` before BLE ever starts advertising - with it, the scale still comes up and reports `0.0`.
+### 4 load cells -> HX711 wiring
+
+A keg platform typically sits on four corner load cells rather than one. They don't each need their own HX711: four 3- or 4-wire half-bridge load cells wire in parallel into the same full bridge (one HX711, same pins as above).
+
+```mermaid
+flowchart LR
+    subgraph LC1["Load cell 1 (front-left)"]
+        R1[Red]
+        B1[Black]
+        W1[White]
+        G1[Green]
+    end
+    subgraph LC2["Load cell 2 (front-right)"]
+        R2[Red]
+        B2[Black]
+        W2[White]
+        G2[Green]
+    end
+    subgraph LC3["Load cell 3 (rear-left)"]
+        R3[Red]
+        B3[Black]
+        W3[White]
+        G3[Green]
+    end
+    subgraph LC4["Load cell 4 (rear-right)"]
+        R4[Red]
+        B4[Black]
+        W4[White]
+        G4[Green]
+    end
+
+    subgraph HX711["HX711"]
+        EP["E+"]
+        EM["E-"]
+        AP["A+"]
+        AM["A-"]
+        DOUTH["DOUT"]
+        SCKH["SCK"]
+        VCCH["VCC"]
+        GNDH["GND"]
+    end
+
+    R1 & R2 & R3 & R4 --> EP
+    B1 & B2 & B3 & B4 --> EM
+    W1 & W2 & W3 & W4 --> AP
+    G1 & G2 & G3 & G4 --> AM
+
+    subgraph ESP32C6["ESP32-C6"]
+        GPIO2E["GPIO2"]
+        GPIO3E["GPIO3"]
+        V33E["3.3V"]
+        GNDE["GND"]
+    end
+
+    DOUTH --> GPIO2E
+    SCKH --> GPIO3E
+    VCCH --> V33E
+    GNDH --> GNDE
+```
+
+Wire colours (red = E+ excitation, black = E- excitation, white = A+ signal, green = A- signal) are the common convention for these load cells, but not universal: check your own load cell's datasheet before wiring.
+
+`scale_setup()`/`scale_tare()`/`getWeight()` use `HX711::wait_ready_timeout()` (1s) instead of the library's plain `tare()`/`get_units()`, which otherwise block forever if the HX711 never pulls DOUT low (not wired yet, loose connection...). Without this guard, a disconnected load cell hangs `setup()` before BLE ever starts advertising; with it, the scale still comes up and reports `0.0`.
 
 ### Building scale-esp32c6 on Windows
 
@@ -101,10 +163,10 @@ original left-aligned text blocks:
 `http://BeerTapDisplay.local/`) is a from-scratch dark/OLED-themed control panel,
 implemented from a [Claude Design](https://claude.ai/design) mockup
 ("BeerTap Control", project `e4750120-6cf9-463d-8540-04c588b6e35e`) against the
-device's real REST API - plain HTML/CSS/JS, no framework, no CDN dependency (system
+device's real REST API: plain HTML/CSS/JS, no framework, no CDN dependency (system
 fonts only, so it works with zero internet access, same as the rest of the device).
 Replaces the previous jQuery + w3.css UI, which alone was ~330KB of the ~376KB
-`data/` folder (mostly the bundled jQuery copy) - the new UI is a fraction of that.
+`data/` folder (mostly the bundled jQuery copy); the new UI is a fraction of that.
 
 | Home | Settings |
 |---|---|
@@ -170,7 +232,7 @@ it, wipe its Wifi settings, or push arbitrary firmware. This is now fixed:
   username/password (HTTP Basic auth - `checkAuth()` in `setup.cpp`, username
   fixed as `admin`), since arbitrary firmware upload is the most serious of the
   findings above. The regular web UI (`/`, `/tare`, beer-profile settings,
-  `/restart`, `/reset_wifi`) is intentionally left open - this is a display on
+  `/restart`, `/reset_wifi`) is intentionally left open: this is a display on
   the owner's own LAN, and a login prompt there isn't worth the hassle.
 - The password is **not** a hardcoded default shipped in every device running
   this firmware - `getApiPassword()` (`config.cpp`) generates a random 12-character
@@ -203,7 +265,7 @@ pio run -e esp32-c3-ota -t upload     # subsequent firmware flashes over Wifi/OT
 
 `display-esp32` keeps OTA (ArduinoOTA + ElegantOTA) as in the original project; `scale-esp32c6` is flashed over USB (no OTA, no Wifi on this board).
 
-**The filesystem image (`uploadfs`) is required, not optional** - without it SPIFFS fails to mount, `initialize()` returns before ever calling `display_init()`, and the screen stays blank.
+**The filesystem image (`uploadfs`) is required, not optional**: without it SPIFFS fails to mount, `initialize()` returns before ever calling `display_init()`, and the screen stays blank.
 
 ### Native-USB boards (JCZN ESP32-2424S012, ESP32-C6-DevKitM-1, clones): manual reset needed
 
@@ -218,8 +280,8 @@ Hardware-verified on real boards (2026-07): `display-esp32` boots, connects to W
 
 - The original single-board wired firmware, plus the `Case/` and `PCB/` files
   (3D enclosure, Eagle PCB) designed for that combined display+HX711 board,
-  live on the [`wired-version`](../../tree/wired-version) branch - they were
+  live on the [`wired-version`](../../tree/wired-version) branch: they were
   designed for one wired board, not this two-module BLE split, and a new
   enclosure/PCB for a wired variant is being designed there separately. This
   (`master`) branch is the active two-module BLE version going forward.
-- Pairing is address-pinning, not BLE bonding/encryption (see [BLE Protocol](#ble-protocol)): fine for home use where only weight is transmitted, but worth keeping in mind if the protocol carries anything sensitive later. It also can't prevent a mix-up if two unpaired scale/display units both power on for the first time at the same moment in range of each other - pair units one at a time.
+- Pairing is address-pinning, not BLE bonding/encryption (see [BLE Protocol](#ble-protocol)): fine for home use where only weight is transmitted, but worth keeping in mind if the protocol carries anything sensitive later. It also can't prevent a mix-up if two unpaired scale/display units both power on for the first time at the same moment in range of each other. Pair units one at a time.
