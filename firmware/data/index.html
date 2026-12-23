@@ -18,6 +18,12 @@
       <span class="logo">Beer<span class="accent">Tap</span></span>
     </div>
     <div class="row" style="gap: 10px; flex-wrap: wrap;">
+      <select id="language" class="input" aria-label="Language">
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="de">Deutsch</option>
+      </select>
       <span class="badge"><span class="readout" id="hostname-label">BeerTapDisplay.local</span></span>
       <span class="badge js-status-badge" data-tone="full"><span class="dot"></span><span class="label">Live</span></span>
     </div>
@@ -53,7 +59,7 @@
             <h3 class="card-title">Tare</h3>
             <div class="row" style="justify-content: space-between; gap: 16px; margin-bottom: 12px;">
               <p style="margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-relaxed); max-width: 400px;">
-                Place the <strong style="color: var(--text-primary);">empty keg</strong> on the scale, then tare it - the round display uses this as its zero point.
+                Place the <strong>empty keg</strong> on the scale, then tare it - the round display uses this as its zero point.
               </p>
               <span class="badge js-status-badge" data-tone="full"><span class="dot"></span><span class="label">Live</span></span>
             </div>
@@ -141,8 +147,8 @@
         <h3 class="card-title">Display connection</h3>
         <fieldset class="choice">
           <legend class="field-label">The scale sends the weight to</legend>
-          <label><input type="radio" name="mode" value="wired" checked> The wired display</label>
-          <label><input type="radio" name="mode" value="bluetooth"> A Bluetooth display</label>
+          <label><input type="radio" name="mode" value="wired" checked> <span>The wired display</span></label>
+          <label><input type="radio" name="mode" value="bluetooth"> <span>A Bluetooth display</span></label>
         </fieldset>
         <p style="margin: 0 0 16px; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-relaxed);" class="if-wired">
           Switching to Bluetooth restarts the scale without Wifi, so this page goes away. The Bluetooth display has its own page, with its own beer settings. To come back, use this setting on that page, or hold <strong>BOOT</strong> on the scale for 10 seconds.
@@ -180,7 +186,7 @@
           <span class="badge" data-tone="full"><span class="dot"></span><span class="label">Connected</span></span>
         </div>
         <p style="margin: 16px 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-relaxed);">
-          Credentials are set once via the <strong style="color: var(--text-primary);">TapDisplay_AP</strong> captive portal on first boot. If the saved network changes, reset Wifi below and reconnect to that portal.
+          Credentials are set once via the <strong>TapDisplay_AP</strong> captive portal on first boot. If the saved network changes, reset Wifi below and reconnect to that portal.
         </p>
         <div class="row" style="justify-content: flex-end; margin-top: 16px;">
           <button class="btn btn-danger sm" id="reset-wifi-btn">Reset Wifi</button>
@@ -190,10 +196,10 @@
       <div class="card">
         <h3 class="card-title">Firmware update</h3>
         <div class="row" style="justify-content: flex-end; margin-bottom: 12px;">
-          <span class="badge" data-tone="info"><span class="dot"></span><span class="label">Running v0.2</span></span>
+          <span class="badge" data-tone="info"><span class="dot"></span><span class="label"><span>Running</span> v0.2</span></span>
         </div>
         <p style="margin: 0 0 16px; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-relaxed);">
-          Uploads a compiled <span class="readout" style="font-size: var(--text-xs);">.bin</span> straight to the device's onboard updater. Keep the display powered until it finishes and reboots.
+          Uploads a compiled <code>.bin</code> straight to the device's onboard updater. Keep the display powered until it finishes and reboots.
         </p>
 
         <label for="ota-file" class="file-picker">
@@ -214,12 +220,12 @@
         <div style="margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border-subtle);">
           <div class="eyebrow" style="margin-bottom: 10px;">Filesystem image (SPIFFS)</div>
           <p style="margin: 0 0 16px; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-relaxed);">
-            Separate from firmware - this is the <span class="readout" style="font-size: var(--text-xs);">data/</span> image (this web UI, beer icons). Required after any change to those files.
+            Separate from firmware - this is the <code>data/</code> image (this web UI, beer icons). Required after any change to those files.
           </p>
 
           <label for="spiffs-file" class="file-picker">
             <span class="tag">FILE</span>
-            <span class="name readout" id="spiffs-file-name" style="color: var(--text-muted);">Choose a .bin image...</span>
+            <span class="name readout" id="spiffs-file-name" style="color: var(--text-muted);">Choose a .bin file...</span>
             <input id="spiffs-file" type="file" accept=".bin">
           </label>
 

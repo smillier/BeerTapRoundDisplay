@@ -30,6 +30,7 @@ flowchart LR
 
 - The display shows the beer name, colour, IBU, ABV and how much is left in the keg.
 - The web page shows the live weight and lets you zero and calibrate the scale and edit the beer details.
+- The web page is in English, French, Spanish and German. It follows your browser's language, and a menu at the top changes it.
 - Home Assistant finds the device by itself over MQTT.
 - Firmware updates work over USB-C or Wifi.
 - Several scale and display pairs can share a room: a Bluetooth display stays with the first scale it finds.
