@@ -119,7 +119,7 @@ If the board isn't detected, hold `BOOT`, press `RESET`, then release `BOOT`.
 1. Join the `TapDisplay_AP` Wifi network and enter your own Wifi details.
 2. Open the serial console with `pio device monitor`. Press `RESET` if it is empty.
 3. Note the IP address and the update password it prints.
-4. Open `http://<ip address>` in a browser.
+4. Open `http://BeerTapDisplay.local` in a browser. If your network doesn't find that name, use `http://<ip address>`.
 
 ### Later updates, over Wifi
 

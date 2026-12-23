@@ -59,14 +59,11 @@ void initialize()
 
   //mDNS Responder
   // Set up mDNS responder:
-    // - first argument is the domain name, in this example
-    //   the fully-qualified domain name is "esp32.local"
-    // - second argument is the IP address to advertise
-    //   we send our IP address on the WiFi network
+    // - the argument is the name without ".local", which mDNS adds itself
     // Not fatal: the web UI, OTA, display and scale all work fine over the
     // plain IP address even if the .local name never registers (e.g. a name
     // clash with a second display on the same network).
-    if (!MDNS.begin("BeerTapDisplay.local")) {
+    if (!MDNS.begin("BeerTapDisplay")) {
         Serial.println("Error setting up MDNS responder! (continuing without it)");
     } else {
         Serial.println("mDNS responder started");
@@ -109,6 +106,8 @@ void initialize()
     // channel (the pio/Arduino-IDE "upload over WiFi" protocol, port 8266)
     // that was otherwise just as unauthenticated as the web-based one.
     ArduinoOTA.setPassword(apiPassword.c_str());
+    // ArduinoOTA registers its own mDNS name, replacing the one set above
+    ArduinoOTA.setHostname("BeerTapDisplay");
     ArduinoOTA.begin();
 
     ElegantOTA.begin(&server, API_USERNAME, apiPassword.c_str());    // Start ElegantOTA
