@@ -2,7 +2,7 @@
 
 One board in the scale does everything. An ESP32-C6 reads four load cells through an HX711 and drives a bare GC9A01 round display over an 8-wire cable. There is no Bluetooth link and no second microcontroller.
 
-**Status:** the PCB passes the design rule check and the firmware compiles, but no board has been built or tested yet.
+**Status:** the firmware compiles and the PCB has no unconnected nets, but no board has been built or tested yet. KiCad's design rule check still reports 3 errors: the `RESET` and `BOOT` outlines overlap, and two ground pads have one thermal spoke instead of two.
 
 ![PCB top](PCB/pcb_top.png)
 
@@ -12,9 +12,8 @@ Everything is in [PCB/](PCB/):
 
 | File | Use |
 |---|---|
-| `BeerTapRoundDisplay_Wired.epro2` | EasyEDA Pro project (schematic and PCB) |
-| `kicad/` | The same schematic and PCB for KiCad 10, converted from EasyEDA. The Gerbers, BOM and CPL here still come from EasyEDA |
-| `Gerber_*.zip` | Board fabrication, 2 layers, 70 x 60 mm |
+| `kicad/` | KiCad 10 project (schematic and PCB) |
+| `Gerber_*.zip` | Board fabrication, 2 layers, 70 x 60 mm, with a 19.9 x 6.3 mm notch under the ESP32 antenna |
 | `BOM_*.csv`, `CPL_*.csv` | Parts list (LCSC numbers) and placement file for assembly |
 | `schematic.png` | Schematic |
 
