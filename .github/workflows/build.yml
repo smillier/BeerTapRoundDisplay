@@ -1,0 +1,22 @@
+name: Build firmware
+on:
+  push:
+    paths: ["firmware/**", ".github/workflows/build.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        board: [scale, display]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install platformio
+      # Also checks the keg percentage and calibration (static_assert in weightmeasure.h)
+      - run: pio run -d firmware -e ${{ matrix.board }}-usb
+      - run: pio run -d firmware -e ${{ matrix.board }}-usb -t buildfs
