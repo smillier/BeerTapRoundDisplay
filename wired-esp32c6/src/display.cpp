@@ -81,8 +81,7 @@ void renderScreen(bool force)
   float beer_ABV = getBeerABV();
   String beer_File = getFileForEBC();
 
-  float capacity = getBeerCapacity();
-  int percent = (capacity > 0) ? constrain((int)(100 * getVolume() / capacity), 0, 100) : 0;
+  int percent = getKegPercent();
   int scaleState = !isScaleConnected() ? 0 : (isWeightStale() ? 1 : 2);
 
   // The screenshot canvas (gfx temporarily redirected) always draws fresh
@@ -109,7 +108,7 @@ void renderScreen(bool force)
 
   File bmpFile = SPIFFS.open("/" + beer_File, "r");
   bmpClass.draw(
-      &bmpFile, bmpDrawCallback, false /* useBigEndian */,
+      &bmpFile, bmpDrawCallback,
       0 /* x */, -50 /* y */, gfx->width() /* widthLimit */, gfx->height() /* heightLimit */);
   bmpFile.close();
 

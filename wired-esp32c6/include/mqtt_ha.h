@@ -11,7 +11,8 @@ extern void mqtt_setup();
 extern void mqtt_loop();
 
 // Call after the broker host/port/user/password are changed from the web UI
-// so the new settings take effect without a reboot.
+// so the new settings take effect without a reboot. Safe to call from any
+// task: mqtt_loop() does the reconnecting.
 extern void mqtt_reload_config();
 
 #endif

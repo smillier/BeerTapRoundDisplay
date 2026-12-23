@@ -1,0 +1,19 @@
+name: Build wired firmware
+on:
+  push:
+    paths: ["wired-esp32c6/**", ".github/workflows/build.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install platformio
+      # Also checks the keg percentage (static_assert in weightmeasure.h)
+      - run: pio run -d wired-esp32c6 -e esp32-c6-usb
+      - run: pio run -d wired-esp32c6 -e esp32-c6-usb -t buildfs

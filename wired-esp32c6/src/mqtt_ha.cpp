@@ -22,6 +22,7 @@ static String restartCommandTopic;
 static String mqttHostCache;
 static unsigned long lastReconnectAttempt = 0;
 static unsigned long lastStatePublish = 0;
+static volatile bool reloadRequested = false;
 
 static const unsigned long RECONNECT_PERIOD_MS = 5000;
 static const unsigned long PUBLISH_PERIOD_MS = 5000;
@@ -148,13 +149,19 @@ void mqtt_setup()
 
 void mqtt_reload_config()
 {
-  if (mqttClient.connected())
-    mqttClient.disconnect();
-  lastReconnectAttempt = 0; // retry on the next mqtt_loop() instead of waiting out the period
+  reloadRequested = true;
 }
 
 void mqtt_loop()
 {
+  if (reloadRequested)
+  {
+    reloadRequested = false;
+    if (mqttClient.connected())
+      mqttClient.disconnect();
+    lastReconnectAttempt = 0; // reconnect now instead of waiting out the period
+  }
+
   if (!mqttEnabled() || WiFi.status() != WL_CONNECTED)
     return;
 

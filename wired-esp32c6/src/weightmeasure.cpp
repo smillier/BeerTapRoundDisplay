@@ -30,6 +30,8 @@ void scale_loop()
   if (!scale.wait_ready_timeout(1000))
   {
     Serial.println("HX711 not responding");
+    // Drop a pending tare: done later, it could zero out a full keg
+    tareRequested = !hasScaleOffset();
     return;
   }
   if (tareRequested)
@@ -42,9 +44,12 @@ void scale_loop()
   lastReading = millis();
 }
 
-void scale_calibrate()
+bool scale_calibrate()
 {
+  if (lastReading == 0 || millis() - lastReading > WEIGHT_STALE_MS)
+    return false;
   tareRequested = true;
+  return true;
 }
 
 void setDemoMode(bool on)
@@ -73,12 +78,9 @@ float getWeight()
   return lastWeight;
 }
 
-float getVolume()
+int getKegPercent()
 {
-  float sg = getBeerSg();
-  if (sg == 0.0)
-    return 0.0;
-  return getWeight() / sg;
+  return kegPercent(getWeight(), getBeerSg(), getBeerCapacity());
 }
 
 bool isScaleConnected()

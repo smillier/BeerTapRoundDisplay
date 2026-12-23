@@ -32,8 +32,8 @@ function levelColor(level) {
   return 'var(--level-empty)';
 }
 
-function updateGauge(weightKg, capacityKg, connected) {
-  const level = connected ? Math.max(0, Math.min(1, weightKg / (capacityKg || 19))) : 0;
+function updateGauge(weightKg, percent, connected) {
+  const level = connected ? percent / 100 : 0;
   const arc = document.getElementById('gauge-arc');
   arc.style.stroke = levelColor(level);
   arc.setAttribute('stroke-dashoffset', String(GAUGE_CIRCUMFERENCE * (1 - level)));
@@ -51,15 +51,13 @@ function updateStatusBadges(connected, stale) {
   }
 }
 
-let lastCapacityKg = 19;
-
 async function pollScale() {
   try {
     const [weightRes, statusRes] = await Promise.all([fetch('/weight'), fetch('/scale_status')]);
     const weightKg = parseFloat(await weightRes.text()) || 0;
     const status = await statusRes.json();
     updateStatusBadges(status.connected, status.stale);
-    updateGauge(weightKg, lastCapacityKg, status.connected);
+    updateGauge(weightKg, status.percent, status.connected);
   } catch (e) {
     updateStatusBadges(false, false);
   }
@@ -75,17 +73,16 @@ async function loadBeerProfile() {
     document.getElementById('beer-ebc').value = profile.ebc ?? '';
     document.getElementById('beer-abv').value = profile.abv ?? '';
     document.getElementById('capacity').value = profile.capacity ?? 19;
-    lastCapacityKg = Number(profile.capacity) || 19;
+    document.getElementById('save-profile-btn').disabled = false;
   } catch (e) {
-    // Not user-initiated (runs once on page load) - fail quietly, the
-    // status badge/gauge already reflect connectivity via pollScale().
-    console.warn('Could not load beer profile', e);
+    // Save stays disabled: it would overwrite the profile with blank fields
+    showToast('Could not load the beer settings - reload the page');
   }
 }
 
-function postForm(path, params) {
-  const body = new URLSearchParams(params);
-  return fetch(path, { method: 'POST', body });
+async function postForm(path, params) {
+  const res = await fetch(path, { method: 'POST', body: new URLSearchParams(params) });
+  if (!res.ok) throw new Error(await res.text());
 }
 
 async function saveBeerProfile() {
@@ -104,13 +101,12 @@ async function saveBeerProfile() {
     ]);
     showToast('Beer profile saved');
   } catch (e) {
-    showToast('Failed to save beer profile');
+    showToast(e.message || 'Failed to save beer profile');
   }
 }
 
 async function saveCapacity() {
   const capacity = document.getElementById('capacity').value;
-  lastCapacityKg = Number(capacity) || 19;
   try {
     await postForm('/beer_capacity', { beer_capacity: capacity });
   } catch (e) {
@@ -120,10 +116,10 @@ async function saveCapacity() {
 
 async function doTare() {
   try {
-    await fetch('/tare', { method: 'POST' });
-    showToast('Tare captured - scale zeroed');
+    await postForm('/tare', {});
+    showToast('Zeroing the scale...');
   } catch (e) {
-    showToast('Tare command failed');
+    showToast(e.message || 'Tare command failed');
   }
 }
 

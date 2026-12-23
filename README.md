@@ -110,13 +110,13 @@ pio run -e esp32-c6-usb -t upload
 pio run -e esp32-c6-usb -t uploadfs
 ```
 
-The second upload holds the web page and beer pictures. The screen stays blank without it.
+The second upload holds the web page and beer pictures.
 
 If the board isn't detected, hold `BOOT`, press `RESET`, then release `BOOT`.
 
 ### First start
 
-1. Join the `TapDisplay_AP` Wifi network and enter your own Wifi details.
+1. Join the `TapDisplay_AP` Wifi network and enter your own Wifi details. If nobody joins within 3 minutes, the board restarts and tries again.
 2. Open the serial console with `pio device monitor`. Press `RESET` if it is empty.
 3. Note the IP address and the update password it prints.
 4. Open `http://BeerTapDisplay.local` in a browser. If your network doesn't find that name, use `http://<ip address>`.

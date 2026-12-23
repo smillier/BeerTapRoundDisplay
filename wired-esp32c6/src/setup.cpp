@@ -18,10 +18,8 @@ AsyncWebServer server(80);
 #include "config.h"
 #include "Preferences.h"
 
-//Preferences preference;
-
-// Gate every custom endpoint below behind the shared API credential (see
-// config.h). Call as the first line of every server.on() handler.
+// Only changing the update password needs a login. The rest of the web page is
+// open to the local network on purpose.
 static bool checkAuth(AsyncWebServerRequest *request)
 {
   if (!request->authenticate(API_USERNAME, getApiPassword().c_str()))
@@ -44,6 +42,14 @@ void initialize()
   Serial.println("OTA login - password: " + apiPassword);
   Serial.println("(change it with POST /api_password)");
   Serial.println("-----------------------------------------------------");
+
+  // Screen and scale first: Wifi can take minutes after a power cut, and
+  // neither needs it. Without the files only the beer picture is missing.
+  if (!SPIFFS.begin())
+    Serial.println("SPIFFS Mount Failed");
+  scale_setup();
+  scale_loop(); // one reading, so the first picture shows the real level
+  display_init();
 
   // Must run before MDNS.begin(): mDNS needs an active network interface,
   // which doesn't exist yet on a fresh boot until WiFi actually connects
@@ -113,16 +119,6 @@ void initialize()
     ElegantOTA.begin(&server, API_USERNAME, apiPassword.c_str());    // Start ElegantOTA
   server.begin();
   Serial.println("Serveur actif!");
-
-  if(!SPIFFS.begin()){
-        Serial.println("SPIFFS Mount Failed");
-        return;
-    }
-     display_init();
-   Serial.println("Scale setup");
- scale_setup();
-  //scale_calibrate();
-
 }
 
 
@@ -163,8 +159,10 @@ void initWebServer()
   // Zeroes the scale; loop() does the actual tare
   server.on("/tare", HTTP_POST, [](AsyncWebServerRequest *request)
             {
-              scale_calibrate();
-              request->send(204);
+              if (scale_calibrate())
+                request->send(204);
+              else
+                request->send(503, "text/plain", "The scale is not answering");
             });
 
   // Reports whether the HX711 is giving readings
@@ -174,6 +172,7 @@ void initWebServer()
               json += isScaleConnected() ? "true" : "false";
               json += ",\"stale\":";
               json += isWeightStale() ? "true" : "false";
+              json += ",\"percent\":" + String(getKegPercent());
               json += "}";
               request->send(200, "application/json", json);
             });
@@ -236,9 +235,13 @@ void initWebServer()
             {
               if (request->hasParam("beer_sg", true))
               {
-                String message;
-                message = request->getParam("beer_sg", true)->value();
-                setBeerSg(message.toFloat());
+                float sg = request->getParam("beer_sg", true)->value().toFloat();
+                if (!(sg > 0)) // also catches NaN
+                {
+                  request->send(400, "text/plain", "Specific gravity must be above 0");
+                  return;
+                }
+                setBeerSg(sg);
                 Serial.println("beer_sg");
               }
               request->send(200, "text/plain", (String)getBeerSg());
@@ -289,9 +292,9 @@ void initWebServer()
               ESP.restart();
             });
 
-  // Lets the owner set a memorable password (via Settings) in place of the
-  // random one generated and printed to Serial on first boot. Requires the
-  // *current* password to change it.
+  // Lets the owner set a memorable password in place of the random one
+  // generated and printed to Serial on first boot, then restarts. Requires the
+  // *current* password. Not on the web page.
   server.on("/api_password", HTTP_POST, [](AsyncWebServerRequest *request)
             {
               if (!checkAuth(request)) return;
@@ -301,6 +304,9 @@ void initWebServer()
                 if (newPassword.length() >= 8)
                 {
                   setApiPassword(newPassword);
+                  // ElegantOTA and ArduinoOTA only read it at boot. Restart
+                  // once the reply is out.
+                  request->onDisconnect([]() { ESP.restart(); });
                   request->send(204);
                   return;
                 }
@@ -336,6 +342,5 @@ void initWebServer()
               mqtt_reload_config();
               request->send(204);
             });
-           // preference.end();
 }
 
