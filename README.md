@@ -19,7 +19,7 @@ This branch is separate from [`master`](../../tree/master), which holds the two-
 Both pictures come from the Bluetooth version, which uses the same screen and web page.
 
 - The display shows the beer name, colour, IBU, ABV and how much is left in the keg.
-- The web page shows the live weight and lets you zero the scale and edit the beer details.
+- The web page shows the live weight and lets you zero and calibrate the scale and edit the beer details.
 - Home Assistant finds the device by itself over MQTT once you enter your broker in the Settings tab.
 - Firmware updates work over USB-C or Wifi.
 - Demo mode sweeps the gauge up and down, so you can try the screen without load cells. To turn it on, send `demo_mode=1` as a POST request to `/demo_mode`; `0` turns it off.
@@ -134,12 +134,13 @@ The user name for updates is `admin`.
 
 ## Calibration
 
-The default factor comes from the old hardware, so expect wrong weights until you do this.
+The first readings will be wrong, because the starting factor comes from the old hardware. Open the **Calibration** tab on the web page:
 
-1. Put the empty keg on the scale and press **Tare scale** on the web page. The zero is saved, so it survives a restart.
-2. Add a known weight and note what the web page shows.
-3. In [`config.h`](wired-esp32c6/include/config.h), set `SCALE_CALIBRATION_FACTOR` to: current factor x displayed weight / real weight.
-4. Flash the firmware again.
+1. Put the empty keg on the scale and press **Zero scale**. Wait until the reading is 0.
+2. Add something you know the weight of, ideally 5 kg or more, and wait until the reading is steady.
+3. Enter the real weight and press **Calibrate**.
+
+The zero and the calibration are both saved, so they survive a restart.
 
 ## Original 2022 version
 

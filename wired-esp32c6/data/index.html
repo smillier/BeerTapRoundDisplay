@@ -25,6 +25,7 @@
 
   <nav class="tabs">
     <button class="tab" id="tab-home" data-on="true">Home</button>
+    <button class="tab" id="tab-calibration" data-on="false">Calibration</button>
     <button class="tab" id="tab-settings" data-on="false">Settings</button>
   </nav>
 
@@ -103,6 +104,34 @@
         </div>
         <div class="row" style="justify-content: flex-end; margin-top: 20px;">
           <button class="btn btn-primary" id="save-profile-btn" disabled>Save</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-calibration" hidden>
+      <div class="card">
+        <h3 class="card-title">Calibrate the scale</h3>
+        <p style="margin: 0 0 16px; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-relaxed);">
+          Do this once for a new scale. You need something you know the weight of, ideally 5 kg or more.
+        </p>
+        <div class="info-row">
+          <span class="eyebrow">Live reading</span>
+          <span class="readout"><span id="cal-weight">--.--</span> kg</span>
+        </div>
+        <div class="info-row">
+          <span class="eyebrow">Scale</span>
+          <span class="badge js-status-badge" data-tone="full"><span class="dot"></span><span class="label">Live</span></span>
+        </div>
+
+        <p style="margin: 20px 0 12px; font-size: var(--text-sm);">1. Put the empty keg on the scale and zero it. Wait until the reading is 0.</p>
+        <button class="btn btn-secondary" id="cal-zero-btn">Zero scale</button>
+
+        <p style="margin: 20px 0 12px; font-size: var(--text-sm);">2. Add the known weight. Wait until the reading is steady, then enter the real weight.</p>
+        <label class="field-label" for="known-weight">Known weight</label>
+        <div class="row" style="gap: 8px;">
+          <input id="known-weight" class="input readout" type="number" min="0.1" step="0.001" placeholder="e.g. 5" style="max-width: 140px;">
+          <span class="readout" style="font-size: var(--text-sm); color: var(--text-muted);">kg</span>
+          <button class="btn btn-primary" id="calibrate-btn">Calibrate</button>
         </div>
       </div>
     </section>

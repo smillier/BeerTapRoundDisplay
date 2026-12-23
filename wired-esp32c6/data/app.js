@@ -6,6 +6,7 @@
 const GAUGE_RADIUS = 86;
 const GAUGE_CIRCUMFERENCE = 2 * Math.PI * GAUGE_RADIUS;
 const WEIGHT_POLL_MS = 2000;
+const TABS = ['home', 'calibration', 'settings'];
 
 let toastTimer = null;
 
@@ -18,10 +19,10 @@ function showToast(msg) {
 }
 
 function setTab(tab) {
-  document.getElementById('tab-home').dataset.on = String(tab === 'home');
-  document.getElementById('tab-settings').dataset.on = String(tab === 'settings');
-  document.getElementById('panel-home').hidden = tab !== 'home';
-  document.getElementById('panel-settings').hidden = tab !== 'settings';
+  for (const name of TABS) {
+    document.getElementById(`tab-${name}`).dataset.on = String(tab === name);
+    document.getElementById(`panel-${name}`).hidden = tab !== name;
+  }
 }
 
 function levelColor(level) {
@@ -37,7 +38,9 @@ function updateGauge(weightKg, percent, connected) {
   const arc = document.getElementById('gauge-arc');
   arc.style.stroke = levelColor(level);
   arc.setAttribute('stroke-dashoffset', String(GAUGE_CIRCUMFERENCE * (1 - level)));
-  document.getElementById('weight-value').textContent = connected ? weightKg.toFixed(2) : '--.--';
+  for (const id of ['weight-value', 'cal-weight']) {
+    document.getElementById(id).textContent = connected ? weightKg.toFixed(2) : '--.--';
+  }
 }
 
 function updateStatusBadges(connected, stale) {
@@ -120,6 +123,16 @@ async function doTare() {
     showToast('Zeroing the scale...');
   } catch (e) {
     showToast(e.message || 'Tare command failed');
+  }
+}
+
+async function doCalibrate() {
+  try {
+    await postForm('/calibrate', { known_weight: document.getElementById('known-weight').value });
+    showToast('Scale calibrated');
+    pollScale();
+  } catch (e) {
+    showToast(e.message || 'Calibration failed');
   }
 }
 
@@ -221,10 +234,13 @@ function setupUploadCard(prefix, mode, successMsg) {
 }
 
 function init() {
-  document.getElementById('tab-home').addEventListener('click', () => setTab('home'));
-  document.getElementById('tab-settings').addEventListener('click', () => setTab('settings'));
+  for (const name of TABS) {
+    document.getElementById(`tab-${name}`).addEventListener('click', () => setTab(name));
+  }
 
   document.getElementById('tare-btn').addEventListener('click', doTare);
+  document.getElementById('cal-zero-btn').addEventListener('click', doTare);
+  document.getElementById('calibrate-btn').addEventListener('click', doCalibrate);
   document.getElementById('capacity').addEventListener('change', saveCapacity);
   document.getElementById('save-profile-btn').addEventListener('click', saveBeerProfile);
   document.getElementById('restart-btn').addEventListener('click', doRestart);
@@ -234,7 +250,8 @@ function init() {
   setupUploadCard('ota', 'firmware', 'Firmware installed - rebooting BeerTap display');
   setupUploadCard('spiffs', 'fs', 'Filesystem image installed - reloading web UI');
 
-  setTab(location.hash === '#settings' ? 'settings' : 'home');
+  const tab = location.hash.slice(1);
+  setTab(TABS.includes(tab) ? tab : 'home');
 
   loadBeerProfile();
   loadMqttConfig();

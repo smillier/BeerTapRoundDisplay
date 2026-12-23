@@ -43,8 +43,7 @@
 #define TARE_BUTTON_PIN 9
 #define TARE_HOLD_MS 2000
 
-// Raw HX711 counts per kg. Depends on the load cells, so calibrate it for each
-// scale: new factor = this factor x displayed weight / real weight.
+// Raw HX711 counts per kg until the scale is calibrated on the web page.
 #define SCALE_CALIBRATION_FACTOR 20710
 
 // Show the scale as stale when the HX711 has given no reading for this long
@@ -97,5 +96,9 @@ extern void setMqttPassword(String value);
 extern bool hasScaleOffset();
 extern long getScaleOffset();
 extern void setScaleOffset(long value);
+
+// Raw HX711 counts per kg, saved on each calibration
+extern float getScaleFactor();
+extern void setScaleFactor(float value);
 
 #endif

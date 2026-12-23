@@ -165,6 +165,18 @@ void initWebServer()
                 request->send(503, "text/plain", "The scale is not answering");
             });
 
+  server.on("/calibrate", HTTP_POST, [](AsyncWebServerRequest *request)
+            {
+              float kg = 0;
+              if (request->hasParam("known_weight", true))
+                kg = request->getParam("known_weight", true)->value().toFloat();
+              const char *error = scale_set_known_weight(kg);
+              if (error)
+                request->send(400, "text/plain", error);
+              else
+                request->send(204);
+            });
+
   // Reports whether the HX711 is giving readings
   server.on("/scale_status", HTTP_GET, [](AsyncWebServerRequest *request)
             {

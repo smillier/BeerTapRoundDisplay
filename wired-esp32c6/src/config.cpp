@@ -234,6 +234,23 @@ void setScaleOffset(long value)
     preference.end();
 }
 
+float getScaleFactor()
+{
+    Preferences preference;
+    preference.begin("TapDisplay",false);
+    float value = preference.getFloat("scale_fac",SCALE_CALIBRATION_FACTOR);
+    preference.end();
+    return value;
+}
+
+void setScaleFactor(float value)
+{
+    Preferences preference;
+    preference.begin("TapDisplay",false);
+    preference.putFloat("scale_fac",value);
+    preference.end();
+}
+
 String getFileForEBC()
 {
     int value = getBeerEBC();   

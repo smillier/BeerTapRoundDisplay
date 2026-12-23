@@ -8,14 +8,15 @@ static bool demoMode = false;
 
 // Only loop() talks to the HX711 (it is bit-banged, so two tasks clocking it at
 // once would corrupt readings). The web server task uses these instead.
-static volatile float lastWeight = 0;
+static volatile float lastCounts = 0; // raw HX711 counts above the zero
+static volatile float scaleFactor = SCALE_CALIBRATION_FACTOR; // counts per kg
 static volatile unsigned long lastReading = 0; // 0 = no reading yet
 static volatile bool tareRequested = false;
 
 void scale_setup()
 {
   scale.begin(HX711_DOUT_PIN, HX711_SCK_PIN);
-  scale.set_scale(SCALE_CALIBRATION_FACTOR);
+  scaleFactor = getScaleFactor();
   // Reuse the saved zero: taring on every boot would zero out a keg that is
   // already on the scale after a power cut or an OTA update.
   if (hasScaleOffset())
@@ -34,22 +35,45 @@ void scale_loop()
     tareRequested = !hasScaleOffset();
     return;
   }
-  if (tareRequested)
+  bool tare = tareRequested;
+  if (tare)
   {
-    tareRequested = false;
     scale.tare();
     setScaleOffset(scale.get_offset());
   }
-  lastWeight = scale.get_units(5);
+  lastCounts = scale.get_value(5);
   lastReading = millis();
+  if (tare)
+    tareRequested = false; // only now does lastCounts use the new zero
+}
+
+static bool scaleReady()
+{
+  return lastReading != 0 && millis() - lastReading <= WEIGHT_STALE_MS;
 }
 
 bool scale_calibrate()
 {
-  if (lastReading == 0 || millis() - lastReading > WEIGHT_STALE_MS)
+  if (!scaleReady())
     return false;
   tareRequested = true;
   return true;
+}
+
+const char *scale_set_known_weight(float knownKg)
+{
+  if (!scaleReady())
+    return "The scale is not answering";
+  if (tareRequested)
+    return "Still zeroing, try again in a few seconds";
+  if (!(knownKg > 0))
+    return "Enter the weight in kg";
+  float factor = calibrationFactor(lastCounts, knownKg);
+  if (factor == 0)
+    return "No added weight detected. Zero the scale, then add the weight";
+  setScaleFactor(factor);
+  scaleFactor = factor;
+  return nullptr;
 }
 
 void setDemoMode(bool on)
@@ -75,7 +99,7 @@ float getWeight()
                           : 2.0 - (float)phaseMs / (periodMs / 2);
     return fraction * getBeerCapacity() * (getBeerSg() == 0.0 ? 1.0 : getBeerSg());
   }
-  return lastWeight;
+  return lastCounts / scaleFactor;
 }
 
 int getKegPercent()
