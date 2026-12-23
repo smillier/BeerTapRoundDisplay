@@ -59,39 +59,26 @@ GPIO2/3 were chosen because GPIO4, 5, 8, 9, 15 are boot strapping pins on the ES
 
 ### 4 load cells -> HX711 wiring
 
-A keg platform typically sits on four corner load cells rather than one. They don't each need their own HX711: four 3- or 4-wire half-bridge load cells wire in parallel into the same full bridge (one HX711, same pins as above).
+The keg platform sits on four 3-wire half-bridge load cells (the common flat 50 kg type), sharing one HX711. Each cell is only half a Wheatstone bridge, so they are **not** wired in parallel: the black and white wires join the cells in a ring (white to white, black to black), and each red wire goes to its own HX711 input.
 
 ```mermaid
 flowchart LR
-    subgraph LC1["Load cell 1 (front-left)"]
-        R1[Red]
-        B1[Black]
-        W1[White]
-        G1[Green]
+    subgraph CELLS["Load cells"]
+        C1["Cell 1"]
+        C2["Cell 2"]
+        C3["Cell 3"]
+        C4["Cell 4"]
     end
-    subgraph LC2["Load cell 2 (front-right)"]
-        R2[Red]
-        B2[Black]
-        W2[White]
-        G2[Green]
-    end
-    subgraph LC3["Load cell 3 (rear-left)"]
-        R3[Red]
-        B3[Black]
-        W3[White]
-        G3[Green]
-    end
-    subgraph LC4["Load cell 4 (rear-right)"]
-        R4[Red]
-        B4[Black]
-        W4[White]
-        G4[Green]
-    end
+
+    C1 ---|white - white| C2
+    C2 ---|black - black| C3
+    C3 ---|white - white| C4
+    C4 ---|black - black| C1
 
     subgraph HX711["HX711"]
         EP["E+"]
-        EM["E-"]
         AP["A+"]
+        EM["E-"]
         AM["A-"]
         DOUTH["DOUT"]
         SCKH["SCK"]
@@ -99,10 +86,10 @@ flowchart LR
         GNDH["GND"]
     end
 
-    R1 & R2 & R3 & R4 --> EP
-    B1 & B2 & B3 & B4 --> EM
-    W1 & W2 & W3 & W4 --> AP
-    G1 & G2 & G3 & G4 --> AM
+    C1 ---|red| EP
+    C2 ---|red| AP
+    C3 ---|red| EM
+    C4 ---|red| AM
 
     subgraph ESP32C6["ESP32-C6"]
         GPIO2E["GPIO2"]
@@ -111,13 +98,13 @@ flowchart LR
         GNDE["GND"]
     end
 
-    DOUTH --> GPIO2E
-    SCKH --> GPIO3E
-    VCCH --> V33E
-    GNDH --> GNDE
+    DOUTH --- GPIO2E
+    SCKH --- GPIO3E
+    VCCH --- V33E
+    GNDH --- GNDE
 ```
 
-Wire colours (red = E+ excitation, black = E- excitation, white = A+ signal, green = A- signal) are the common convention for these load cells, but not universal: check your own load cell's datasheet before wiring.
+Red is usually the centre tap, but colours vary, so check with a multimeter: the two wires with the highest resistance between them (about 2 kΩ, against 1 kΩ to the third) are the ring wires, and the third is the one that goes to the HX711. If the weight reads negative, swap A+ and A-.
 
 `scale_setup()`/`scale_tare()`/`getWeight()` use `HX711::wait_ready_timeout()` (1s) instead of the library's plain `tare()`/`get_units()`, which otherwise block forever if the HX711 never pulls DOUT low (not wired yet, loose connection...). Without this guard, a disconnected load cell hangs `setup()` before BLE ever starts advertising; with it, the scale still comes up and reports `0.0`.
 
