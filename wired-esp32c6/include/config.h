@@ -49,10 +49,11 @@
 #define BLACK   RGB565_BLACK
 #define WHITE   RGB565_WHITE
 #define RED     RGB565_RED
-#define GREEN   RGB565_GREEN
+// GREEN and DARKGREY are spelled out: GFX 1.7 changed its own values for them
+#define GREEN   RGB565(0, 255, 0)
 #define BLUE    RGB565_BLUE
 #define YELLOW  RGB565_YELLOW
-#define DARKGREY RGB565_DARKGREY
+#define DARKGREY RGB565(123, 125, 123)
 
 #define BACKGROUND BLACK
 #define MARK_COLOR WHITE
@@ -85,6 +86,11 @@
 // HX711 (on the PCB)
 #define HX711_DOUT_PIN 10
 #define HX711_SCK_PIN 11
+
+// BOOT button (on the PCB, active low). Once the firmware runs it zeroes the
+// scale: it replaces the long-press on the touchscreen, which this panel lacks.
+#define TARE_BUTTON_PIN 9
+#define TARE_HOLD_MS 2000
 
 // Raw HX711 counts per kg. Depends on the load cells, so calibrate it for each
 // scale: new factor = this factor x displayed weight / real weight.

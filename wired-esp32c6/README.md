@@ -61,6 +61,13 @@ If the board is not detected, hold `BOOT`, press `RESET`, then release `BOOT`.
 
 On first boot, join the `TapDisplay_AP` Wifi network to enter your Wifi details. The web UI is then at `http://BeerTapDisplay.local`. The serial console prints the password for updates over Wifi.
 
+## Features
+
+The screen, web UI, Home Assistant (MQTT) entities, demo mode, screenshots and updates over Wifi are the same as in the two-board Bluetooth version on `master`. Two things differ because of the hardware:
+
+- There is no Bluetooth pairing, since the scale and display share one chip.
+- The bare panel has no touch. To zero the scale by hand, hold `BOOT` for 2 seconds and let go, or use **Tare scale** in the web UI.
+
 ## Calibration
 
 1. Put the empty keg on the scale and press **Tare scale** in the web UI. The zero is saved, so it survives a restart.

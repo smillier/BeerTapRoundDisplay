@@ -47,7 +47,8 @@ static void bmpDrawCallback(int16_t x, int16_t y, uint16_t *bitmap, int16_t w, i
 // left-aligned text against, so every line is centred instead.
 static void printCentered(const String &text, int16_t y, uint8_t size, uint16_t colour)
 {
-  gfx->setTextSize(size, size, 2);
+  // No pixel margin: GFX 1.7 leaves it unpainted, which turns size 3 into dots
+  gfx->setTextSize(size);
   gfx->setTextColor(colour);
   int16_t x1, y1;
   uint16_t w, h;
