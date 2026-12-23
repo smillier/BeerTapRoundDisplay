@@ -2,7 +2,7 @@
 
 One board in the scale does everything. An ESP32-C6 reads four load cells through an HX711 and drives a bare GC9A01 round display over an 8-wire cable. There is no Bluetooth link and no second microcontroller.
 
-**Status:** the firmware compiles and the PCB has no unconnected nets, but no board has been built or tested yet. KiCad's design rule check still reports 1 error: the `RESET` and `BOOT` outlines overlap slightly.
+**Status:** the firmware compiles and the PCB has no unconnected nets, but no board has been built or tested yet. KiCad's design rule check reports no errors or warnings.
 
 ![PCB top](PCB/pcb_top.png)
 
