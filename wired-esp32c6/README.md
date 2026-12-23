@@ -13,6 +13,7 @@ Everything is in [PCB/](PCB/):
 | File | Use |
 |---|---|
 | `BeerTapRoundDisplay_Wired.epro2` | EasyEDA Pro project (schematic and PCB) |
+| `kicad/` | The same schematic and PCB for KiCad 10, converted from EasyEDA. The Gerbers, BOM and CPL here still come from EasyEDA |
 | `Gerber_*.zip` | Board fabrication, 2 layers, 70 x 60 mm |
 | `BOM_*.csv`, `CPL_*.csv` | Parts list (LCSC numbers) and placement file for assembly |
 | `schematic.png` | Schematic |
