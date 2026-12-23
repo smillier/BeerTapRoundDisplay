@@ -22,6 +22,7 @@ Both pictures come from the Bluetooth version, which uses the same screen and we
 - The web page shows the live weight and lets you zero and calibrate the scale and edit the beer details.
 - Home Assistant finds the device by itself over MQTT once you enter your broker in the Settings tab.
 - Firmware updates work over USB-C or Wifi.
+- An optional NeoPixel LED shows that the board has power, and the state of the Wifi and the scale.
 - Demo mode sweeps the gauge up and down, so you can try the screen without load cells. To turn it on, send `demo_mode=1` as a POST request to `/demo_mode`; `0` turns it off.
 
 This version has no touchscreen. To zero the scale by hand, hold `BOOT` for 2 seconds and let go, or use **Tare scale** on the web page.
@@ -49,6 +50,12 @@ The four terminals join the cells into one full bridge. Q1 supplies the HX711 an
 ### Display
 
 <img src="wired-esp32c6/PCB/schematic_display.png" alt="Schematic: display connector" width="560">
+
+### Status LED
+
+U5 raises the ESP32's 3.3 V signal to the level a 5 V NeoPixel expects.
+
+<img src="wired-esp32c6/PCB/schematic_led.png" alt="Schematic: NeoPixel buffer and terminal" width="640">
 
 ## PCB
 
@@ -89,6 +96,26 @@ Connect 5 V to the `5V IN` terminal, or plug in USB-C. Both can be connected at 
 | GND | GND | |
 
 Keep the cable short. If the picture shows noise, lower `TFT_SPI_HZ` in [`config.h`](wired-esp32c6/include/config.h).
+
+### Status LED (optional)
+
+Connect one WS2812B-type NeoPixel to the `LED` terminal:
+
+| Terminal | NeoPixel |
+|---|---|
+| 5V | 5V |
+| DI | DIN (data in) |
+| GND | GND |
+
+| Colour | Meaning |
+|---|---|
+| Off | No power |
+| Blue | Starting, connecting to Wifi, or waiting for you on `TapDisplay_AP` |
+| Green | Everything works |
+| Orange | Wifi connection lost |
+| Red | The scale isn't answering |
+
+The colours are set in `updateStatusLed()` in [`main.cpp`](wired-esp32c6/src/main.cpp). If red and green are swapped, the LED uses RGB order: call `rgbLedWriteOrdered()` with `LED_COLOR_ORDER_RGB` instead.
 
 ### Load cells
 

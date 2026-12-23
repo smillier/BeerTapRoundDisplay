@@ -43,6 +43,9 @@
 #define TARE_BUTTON_PIN 9
 #define TARE_HOLD_MS 2000
 
+// NeoPixel status LED, wired to the LED terminal (J8) on the PCB
+#define STATUS_LED_PIN 0
+
 // Raw HX711 counts per kg until the scale is calibrated on the web page.
 #define SCALE_CALIBRATION_FACTOR 20710
 

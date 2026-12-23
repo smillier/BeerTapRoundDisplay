@@ -11,6 +11,18 @@
 #include <Arduino.h>
 #include <ArduinoOTA.h>
 #include <ElegantOTA.h>
+#include <WiFi.h>
+
+// Any light means the board has power. Blue comes from setup().
+static void updateStatusLed()
+{
+    if (!isScaleConnected() || isWeightStale())
+        rgbLedWrite(STATUS_LED_PIN, 40, 0, 0); // red: scale not answering
+    else if (WiFi.status() != WL_CONNECTED)
+        rgbLedWrite(STATUS_LED_PIN, 40, 15, 0); // orange: Wifi lost
+    else
+        rgbLedWrite(STATUS_LED_PIN, 0, 25, 0); // green: all good
+}
 
 static void checkTareButton()
 {
@@ -36,6 +48,8 @@ static void checkTareButton()
 void setup(void)
 {
     pinMode(TARE_BUTTON_PIN, INPUT_PULLUP);
+    // Blue stays on while initialize() waits for Wifi: the LED keeps its colour
+    rgbLedWrite(STATUS_LED_PIN, 0, 0, 40);
     initialize();
     initWebServer();
 }
@@ -44,6 +58,7 @@ void loop()
 {
     scale_loop();
     refresh_display();
+    updateStatusLed();
     ArduinoOTA.handle();
     ElegantOTA.loop();
     mqtt_loop();
