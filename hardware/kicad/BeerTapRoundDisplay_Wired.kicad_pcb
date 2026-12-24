@@ -2904,7 +2904,7 @@
 			)
 		)
 	)
-	(footprint "Fiducial:Fiducial_1mm_Mask2mm"
+	(footprint "BeerTapRoundDisplay_Wired-import-fps:Fiducial_1mm_Mask2mm"
 		(layer "F.Cu")
 		(uuid "2274a99b-558d-4475-998c-c02512aa1f4a")
 		(at 119 135.5)
@@ -20529,7 +20529,7 @@
 			)
 		)
 	)
-	(footprint "Fiducial:Fiducial_1mm_Mask2mm"
+	(footprint "BeerTapRoundDisplay_Wired-import-fps:Fiducial_1mm_Mask2mm"
 		(layer "F.Cu")
 		(uuid "a79e77c6-312a-4202-b0be-e1574c01b377")
 		(at 170 135.5)
@@ -22195,7 +22195,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Fiducial:Fiducial_1mm_Mask2mm"
+	(footprint "BeerTapRoundDisplay_Wired-import-fps:Fiducial_1mm_Mask2mm"
 		(layer "F.Cu")
 		(uuid "bcccc6fb-05f6-47fe-ab93-354214838926")
 		(at 170 84.5)
