@@ -54,7 +54,7 @@ Everything needed to order or change it is in [hardware/](hardware/):
 | [`BOM_*.csv`](hardware/BOM_BeerTapScale_wired_v1.0.csv) | Parts list with LCSC numbers |
 | [`CPL_*.csv`](hardware/CPL_BeerTapScale_wired_v1.0.csv) | Part positions for assembly |
 
-Before ordering, check the part rotations in the manufacturer's assembly preview.
+Before ordering, check the part rotations in the manufacturer's assembly preview. The board has three fiducials (camera alignment marks) but no edge rails, which JLCPCB requires for its Standard assembly.
 
 <details>
 <summary>Schematic</summary>
